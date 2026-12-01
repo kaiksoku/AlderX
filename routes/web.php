@@ -11,6 +11,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\RestaurantesController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\ConsultasController;
+use App\Http\Controllers\EirController;
 use App\Http\Controllers\EmpleadosController;
 use App\Http\Controllers\HistorialController;
 use App\Http\Controllers\ChassisController;
@@ -68,7 +69,10 @@ Route::get('ajax/obtener-ultimo-ingreso-chassis', [SalidasController::class, 'ob
 
 //Modulo Historial de Registros
 Route::get('historial', [HistorialController::class, 'index'])->middleware(['auth', 'can:Ver Reportes'])->name('historial');
+Route::get('historial/exportar', [HistorialController::class, 'exportar'])->middleware(['auth', 'can:Ver Reportes'])->name('historial.exportar');
 Route::get('consultas', [ConsultasController::class, 'index'])->middleware(['auth', 'can:Ver Reportes'])->name('consultas');
+Route::get('consultas/exportar', [ConsultasController::class, 'exportar'])->middleware(['auth', 'can:Ver Reportes'])->name('consultas.exportar');
+Route::get('eir/{boleta}', [EirController::class, 'pdf'])->middleware(['auth', 'can:Ver Reportes'])->name('eir.pdf');
 
 
 // Módulo Departamentos

@@ -18,7 +18,7 @@
 </style>
 
 
-    <title>Solicitudes</title>
+    <title>Consulta de Equipos</title>
 
     {{-- CSS --}}
     <head>
@@ -43,6 +43,10 @@
         </div>
     @endif
 
+@php
+    $columnas = \App\Support\ConsultaColumnas::todas();
+@endphp
+
     <div class="container-fluid">
         <div class="card card-outline card-success">
 
@@ -60,15 +64,26 @@
                 
                 <!-- Barra de búsqueda -->
                 <div class="ms-auto d-flex align-items-center">
-                    <div class="input-group-wrapper">
-                    <form action="{{ route('departamentos') }}" method="GET" class="input-group" id="search-form">
-                            <div class="form-outline">
-                            <input type="search" id="form1" name="search" class="form-control" value="{{ request('search') }}" placeholder="Buscar equipo" />
+                    <div class="input-group-wrapper d-flex align-items-center">
+                    <form action="{{ route('consultas') }}" method="GET" class="input-group flex-nowrap" id="search-form" style="max-width: none; width: auto;">
+                            <input type="search" id="form1" name="buscar" class="form-control" value="{{ $buscar }}" maxlength="50" autofocus autocomplete="off" placeholder="Genset, chassis, contenedor o placa de cabezal" style="min-width: 340px;" />
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i>
+                                </button>
                             </div>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-search"></i>
-                            </button>
                         </form>
+
+                        {{-- Siempre visible; se habilita cuando la búsqueda tiene resultados --}}
+                        @if($buscar !== '' && $movimientos->isNotEmpty())
+                            <a href="{{ route('consultas.exportar', ['buscar' => $buscar]) }}" class="btn btn-success ml-2" style="white-space: nowrap;">
+                                <i class="fas fa-file-excel"></i> Exportar a Excel
+                            </a>
+                        @else
+                            <span class="btn btn-success ml-2 disabled" style="white-space: nowrap;" title="Realice una búsqueda con resultados para exportar">
+                                <i class="fas fa-file-excel"></i> Exportar a Excel
+                            </span>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -79,10 +94,23 @@
             {{-- BODY --}}
             <div class="card-body">
 
-                <div class="table-responsive">
+                <div class="table-responsive" id="tabla-scroll">
 
                     {{-- ESTILOS DE TABLA --}}
                     <style>
+                        /* Solo la tabla se desplaza; la altura se ajusta por JS */
+                        #tabla-scroll {
+                            overflow: auto;
+                            max-height: 70vh;
+                        }
+
+                        #tabla-scroll thead th {
+                            position: sticky;
+                            top: 0;
+                            z-index: 2;
+                            background-color: #343a40;
+                            color: #fff;
+                        }
                         .tabla-ajustada {
                             font-size: 12px;
                             table-layout: auto;
@@ -116,133 +144,56 @@
                     <table class="table table-striped tabla-ajustada" cellspacing="0">
                         <thead class="table-dark">
                             <tr>
-                <th>Boleta</th>
-                <th>Recinto</th>
-                <th>Fecha</th>
-                <th>Hora</th>
-                <th>Carga</th>
-                <th>Cabezal</th>
-                <th>Placa Cabezal</th>
-                <th>Piloto</th>
-                <th>Contenedor</th>
-                <th>Sello Plástico</th>
-                <th>Sello Botella</th>
-                <th>Setpoint</th>
-                <th>Damper</th>
-                <th>Naviera</th>
-                <th>Chassis</th>
-                <th>Genset</th>
-                <th>Cliente</th>
-                <th>Movimiento</th>
-                <th>Condicionista</th>
-                <th>Digitador</th>
-                <th>Observaciones</th>
-            </tr>
+                                <th class="text-center">PDF</th>
+                                @foreach($columnas as [$encabezado])
+                                    <th>{{ $encabezado }}</th>
+                                @endforeach
                             </tr>
                         </thead>
 
                          <tbody>
-                    {{-- FILA DE EJEMPLO --}}
-                    <tr>
-                        <td>54871</td>
-                        <td>Puerto Barrios</td>
-                        <td>13-12-25</td>
-                        <td>21:59:36</td>
-                        <td>Banano</td>
-                        <td>402</td>
-                        <td>400DYZ</td>
-                        <td>Directos</td>
-                        <td>Uber Samayoa</td>
-                        <td>DFIU3334127</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                    </tr>
-
-                    <tr>
-                        <td>64871</td>
-                        <td>Puerto Barrios</td>
-                        <td>13-12-25</td>
-                        <td>21:59:36</td>
-                        <td>Banano</td>
-                        <td>402</td>
-                        <td>400DYZ</td>
-                        <td>Directos</td>
-                        <td>Uber Samayoa</td>
-                        <td>DFIU3334127</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                    </tr>
-                </tbody>
+                            @forelse($movimientos as $movimiento)
+                                <tr>
+                                    <td class="text-center">
+                                        <a href="{{ route('eir.pdf', ['boleta' => $movimiento->mov_boleta]) }}" target="_blank" class="text-danger" title="Hoja EIR de la boleta {{ $movimiento->mov_boleta }}">
+                                            <i class="fas fa-file-pdf fa-lg"></i>
+                                        </a>
+                                    </td>
+                                    @foreach($columnas as [$encabezado, $valor])
+                                        <td>{{ $valor($movimiento) }}</td>
+                                    @endforeach
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="{{ count($columnas) + 1 }}" class="text-center text-muted">
+                                        @if($buscar === '')
+                                            Ingrese un genset, chassis, contenedor o la placa de un cabezal para consultar su historial.
+                                        @else
+                                            No se encontraron movimientos para "{{ $buscar }}".
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
                     </table>
-
-                    {{-- PAGINACIÓN --}}
-                    
 
                 </div>
             </div>
-<div class="d-flex justify-content-center mt-4">
-                        <nav>
-                            <ul class="pagination">
-                                <li class="page-item disabled">
-                                    <a class="page-link" href="#">Anterior</a>
-                                </li>
-                                <li class="page-item active">
-                                    <a class="page-link" href="#">1</a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="#">2</a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="#">3</a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="#">Siguiente</a>
-                                </li>
-                            </ul>
-                        </nav>
-                    </div>
             {{-- JS --}}
             <script src="{{ asset('archivos/tables/table.js') }}"></script>
 
             <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const filtros = document.querySelectorAll('.filtro');
-    const filas = document.querySelectorAll('tbody tr:not(.filtros)');
+    // Ajusta la altura de la tabla al espacio disponible para que solo ella se desplace
+    const contenedor = document.getElementById('tabla-scroll');
 
-    filtros.forEach((input, index) => {
-        input.addEventListener('keyup', () => {
-            const valor = input.value.toLowerCase();
+    function ajustarAltura() {
+        const arriba = contenedor.getBoundingClientRect().top;
+        contenedor.style.maxHeight = Math.max(250, window.innerHeight - arriba - 30) + 'px';
+    }
 
-            filas.forEach(fila => {
-                const celda = fila.children[index];
-                const texto = celda.textContent.toLowerCase();
-
-                if (texto.includes(valor)) {
-                    fila.style.display = '';
-                } else {
-                    fila.style.display = 'none';
-                }
-            });
-        });
-    });
+    ajustarAltura();
+    window.addEventListener('resize', ajustarAltura);
 });
 </script>
 

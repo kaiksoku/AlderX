@@ -17,8 +17,12 @@
     }
 </style>
 
+@php
+    // Columnas compartidas con la exportación a Excel: [encabezado, función que obtiene el valor]
+    $columnas = \App\Support\HistorialColumnas::todas();
+@endphp
 
-    <title>Solicitudes</title>
+    <title>Historial de Movimientos</title>
 
     {{-- CSS --}}
     <head>
@@ -51,7 +55,6 @@
 
                 <div class="d-flex align-items-center w-100">
                     <h3 class="card-title mb-0">Historial de Movimientos</h3>
-
                 </div>
 
                 <br>
@@ -59,33 +62,64 @@
                 <div class="d-flex align-items-center justify-content-between">
 
                     {{-- FILTRO FECHAS --}}
-                    <form class="d-flex align-items-center">
+                    <form method="GET" action="{{ route('historial') }}" class="d-flex align-items-center">
                         <div class="mr-2 d-flex align-items-center">
                             <span class="mr-1">Desde:</span>
-                            <input type="date" class="form-control" required>
+                            <input type="date" name="desde" class="form-control" value="{{ $desde }}" required>
                         </div>
 
                         <div class="mr-2 d-flex align-items-center">
                             <span class="mr-1">Hasta:</span>
-                            <input type="date" class="form-control" required>
+                            <input type="date" name="hasta" class="form-control" value="{{ $hasta }}" required>
                         </div>
 
                         <div class="">
-                            <button type="button" class="btn btn-reporte">
+                            <button type="submit" class="btn btn-reporte">
                                 Actualizar
                             </button>
                         </div>
+
+                        <div class="ml-2">
+                            <a id="btn-exportar"
+                               href="{{ route('historial.exportar', ['desde' => $desde, 'hasta' => $hasta]) }}"
+                               class="btn btn-success">
+                                <i class="fas fa-file-excel"></i> Exportar a Excel
+                            </a>
+                        </div>
                     </form>
+
+                    <small class="text-muted">{{ $movimientos->count() }} movimiento(s)</small>
                 </div>
             </div>
 
             {{-- BODY --}}
             <div class="card-body">
 
-                <div class="table-responsive">
+                <div class="table-responsive" id="tabla-scroll">
 
                     {{-- ESTILOS DE TABLA --}}
                     <style>
+                        /* Solo la tabla se desplaza (vertical y horizontal); la altura se ajusta por JS */
+                        #tabla-scroll {
+                            overflow: auto;
+                            max-height: 70vh;
+                        }
+
+                        #tabla-scroll thead tr:first-child th {
+                            position: sticky;
+                            top: 0;
+                            z-index: 3;
+                            background-color: #343a40;
+                            color: #fff;
+                        }
+
+                        #tabla-scroll thead tr.filtros th {
+                            position: sticky;
+                            top: var(--alto-encabezado, 30px);
+                            z-index: 2;
+                            background-color: #f8f9fa;
+                        }
+
                         .tabla-ajustada {
                             font-size: 12px;
                             table-layout: auto;
@@ -95,10 +129,6 @@
                         .tabla-ajustada th,
                         .tabla-ajustada td {
                             padding: 4px 8px;
-                        }
-
-                        .tabla-ajustada tbody tr:nth-child(n+4) {
-                            display: none;
                         }
 
                         @media print {
@@ -123,432 +153,91 @@
                     <table class="table table-striped tabla-ajustada" cellspacing="0">
                         <thead class="table-dark">
                             <tr>
-                                 <th>Boleta</th>
-                <th>Recinto</th>
-                <th>Semana</th>
-                <th>Fecha</th>
-                <th>Hora</th>
-                <th>Carga</th>
-                <th>Cabezal</th>
-                <th>Placa Cabezal</th>
-                <th>Categoría Cabezal</th>
-                <th>Piloto</th>
-                <th>Contenedor</th>
-                <th>Tipo Contenedor</th>
-                <th>Sello Plástico</th>
-                <th>Sello Botella</th>
-                <th>Setpoint</th>
-                <th>Setpoint 2</th>
-                <th>Damper</th>
-                <th>Naviera</th>
-                <th>Chassis</th>
-                <th>Placa Chassis</th>
-                <th>Placa Chassis 3</th>
-                <th>PV Chassis</th>
-                <th>Fecha PV Chassis</th>
-                <th>Hubodómetro</th>
-                <th>Llanta 1</th>
-                <th>Llanta 2</th>
-                <th>Llanta 3</th>
-                <th>Llanta 4</th>
-                <th>Llanta 5</th>
-                <th>Llanta 6</th>
-                <th>Llanta 7</th>
-                <th>Llanta 8</th>
-                <th>Genset</th>
-                <th>PV Genset</th>
-                <th>Fecha PV Genset</th>
-                <th>Horómetro Salida</th>
-                <th>Horómetro Ingreso</th>
-                <th>Hor. Rendimiento</th>
-                <th>Galones Salida</th>
-                <th>Galones Ingreso</th>
-                <th>Gal. Rendimiento</th>
-                <th>Faltante</th>
-                <th>Sello 1</th>
-                <th>Sello 2</th>
-                <th>Sello 3</th>
-                <th>Sello 4</th>
-                <th>Cliente</th>
-                <th>Destino / Procedencia</th>
-                <th>Categoría</th>
-                <th>Movimiento</th>
-                <th>Condicionista</th>
-                <th>Digitador</th>
-                <th>Observaciones</th>
-            </tr>
+                                @foreach($columnas as [$encabezado])
+                                    <th>{{ $encabezado }}</th>
+                                @endforeach
+                            </tr>
+                            <tr class="filtros">
+                                @foreach($columnas as $columna)
+                                    <th><input type="text" class="form-control form-control-sm filtro"></th>
+                                @endforeach
                             </tr>
                         </thead>
 
-                         <tbody>
-
-                         <tr class="filtros">
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-    <th><input type="text" class="form-control form-control-sm filtro"></th>
-<th><input type="text" class="form-control form-control-sm filtro"></th>
-<th><input type="text" class="form-control form-control-sm filtro"></th>
-</tr>
-                    {{-- FILA DE EJEMPLO --}}
-                    <tr>
-                        <td>54871</td>
-                        <td>Puerto Barrios</td>
-                        <td>50</td>
-                        <td>13-12-25</td>
-                        <td>21:59:36</td>
-                        <td>Banano</td>
-                        <td>402</td>
-                        <td>400DYZ</td>
-                        <td>Directos</td>
-                        <td>Uber Samayoa</td>
-                        <td>DFIU3334127</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                    </tr>
-
-                    <tr>
-                        <td>64871</td>
-                        <td>Puerto Barrios</td>
-                        <td>50</td>
-                        <td>13-12-25</td>
-                        <td>21:59:36</td>
-                        <td>Banano</td>
-                        <td>402</td>
-                        <td>400DYZ</td>
-                        <td>Directos</td>
-                        <td>Uber Samayoa</td>
-                        <td>DFIU3334127</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                        <td>---</td>
-                    </tr>
-                    <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                        <tr>
-                        <td>64871</td>
-                        </tr>
-                    <tr>
-                </tbody>
+                        <tbody>
+                            @forelse($movimientos as $movimiento)
+                                <tr>
+                                    @foreach($columnas as [$encabezado, $valor])
+                                        <td>{{ $valor($movimiento) }}</td>
+                                    @endforeach
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="{{ count($columnas) }}" class="text-center">
+                                        No hay movimientos en el rango de fechas seleccionado.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
                     </table>
-
-                    {{-- PAGINACIÓN --}}
-                    
 
                 </div>
             </div>
-<div class="d-flex justify-content-center mt-4">
-                        <nav>
-                            <ul class="pagination">
-                                <li class="page-item disabled">
-                                    <a class="page-link" href="#">Anterior</a>
-                                </li>
-                                <li class="page-item active">
-                                    <a class="page-link" href="#">1</a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="#">2</a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="#">3</a>
-                                </li>
-                                <li class="page-item">
-                                    <a class="page-link" href="#">Siguiente</a>
-                                </li>
-                            </ul>
-                        </nav>
-                    </div>
+
             {{-- JS --}}
             <script src="{{ asset('archivos/tables/table.js') }}"></script>
 
             <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const filtros = document.querySelectorAll('.filtro');
-    const filas = document.querySelectorAll('tbody tr:not(.filtros)');
+                document.addEventListener('DOMContentLoaded', function () {
+                    const filtros = document.querySelectorAll('.filtro');
+                    const filas = document.querySelectorAll('tbody tr');
 
-    filtros.forEach((input, index) => {
-        input.addEventListener('keyup', () => {
-            const valor = input.value.toLowerCase();
+                    // Filtra por todas las columnas a la vez, sobre las filas de la página actual
+                    function aplicarFiltros() {
+                        const valores = Array.from(filtros).map(f => f.value.toLowerCase());
 
-            filas.forEach(fila => {
-                const celda = fila.children[index];
-                const texto = celda.textContent.toLowerCase();
+                        filas.forEach(fila => {
+                            if (fila.children.length !== valores.length) return;
 
-                if (texto.includes(valor)) {
-                    fila.style.display = '';
-                } else {
-                    fila.style.display = 'none';
-                }
-            });
-        });
-    });
-});
-</script>
+                            const visible = valores.every((valor, i) =>
+                                fila.children[i].textContent.toLowerCase().includes(valor)
+                            );
+
+                            fila.style.display = visible ? '' : 'none';
+                        });
+                    }
+
+                    filtros.forEach(input => input.addEventListener('keyup', aplicarFiltros));
+
+                    // Ajusta la altura de la tabla al espacio disponible en pantalla
+                    // y deja el encabezado de filtros pegado debajo del de títulos
+                    const contenedor = document.getElementById('tabla-scroll');
+                    const primeraFila = contenedor.querySelector('thead tr:first-child');
+
+                    function ajustarAltura() {
+                        const arriba = contenedor.getBoundingClientRect().top;
+                        contenedor.style.maxHeight = Math.max(250, window.innerHeight - arriba - 30) + 'px';
+                        contenedor.style.setProperty('--alto-encabezado', primeraFila.offsetHeight + 'px');
+                    }
+
+                    ajustarAltura();
+                    window.addEventListener('resize', ajustarAltura);
+
+                    // El botón de Excel siempre exporta las fechas que muestran los campos
+                    const inputDesde = document.querySelector('input[name="desde"]');
+                    const inputHasta = document.querySelector('input[name="hasta"]');
+                    const botonExportar = document.getElementById('btn-exportar');
+                    const urlExportar = "{{ route('historial.exportar') }}";
+
+                    function actualizarEnlaceExportar() {
+                        const parametros = new URLSearchParams({ desde: inputDesde.value, hasta: inputHasta.value });
+                        botonExportar.href = urlExportar + '?' + parametros.toString();
+                    }
+
+                    inputDesde.addEventListener('change', actualizarEnlaceExportar);
+                    inputHasta.addEventListener('change', actualizarEnlaceExportar);
+                });
+            </script>
 
         </div>
     </div>

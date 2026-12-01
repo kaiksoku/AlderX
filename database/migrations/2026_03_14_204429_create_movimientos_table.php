@@ -31,10 +31,10 @@ return new class extends Migration
         $table->string('mov_contenedor', 50)->nullable();
         $table->string('mov_pvcontenedor', 50)->nullable();
         $table->date('mov_contenedorfecha')->nullable();
-        $table->string('mov_naviera', 100);
-        $table->string('mov_setpoint', 50);
-        $table->string('mov_damper', 50);
-        $table->string('mov_sellocontenedor', 50);
+        $table->string('mov_naviera', 100)->nullable();
+        $table->string('mov_setpoint', 50)->nullable();
+        $table->string('mov_damper', 50)->nullable();
+        $table->string('mov_sellocontenedor', 50)->nullable();
 
         // Información general
         $table->string('mov_contenido', 100);
@@ -82,12 +82,12 @@ return new class extends Migration
         $table->text('mov_observaciones')->nullable();
 
         // Inspecciones Chassis (bueno/malo) - enum para optimizar espacio
-        $table->enum('mov_ch_suspension', ['bueno', 'malo'])->nullable();
-        $table->enum('mov_ch_guardafangos', ['bueno', 'malo'])->nullable();
-        $table->enum('mov_ch_patas', ['bueno', 'malo'])->nullable();
-        $table->enum('mov_ch_luces', ['bueno', 'malo'])->nullable();
-        $table->enum('mov_ch_seguridad', ['bueno', 'malo'])->nullable();
-        $table->enum('mov_ch_estructura_general', ['bueno', 'malo'])->nullable();
+        $table->enum('mov_ch_suspension', ['bueno', 'malo']);
+        $table->enum('mov_ch_guardafangos', ['bueno', 'malo']);
+        $table->enum('mov_ch_patas', ['bueno', 'malo']);
+        $table->enum('mov_ch_luces', ['bueno', 'malo']);
+        $table->enum('mov_ch_seguridad', ['bueno', 'malo']);
+        $table->enum('mov_ch_estructura_general', ['bueno', 'malo']);
 
         // Inspecciones Genset (bueno/malo) - enum para optimizar espacio
         $table->enum('mov_gs_puertas', ['bueno', 'malo'])->nullable();

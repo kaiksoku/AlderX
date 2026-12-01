@@ -59,6 +59,7 @@ class SalidasController extends Controller
         return response()->json([
             'status' => 'valido',
             'placa'  => $chassis->chass_placa,
+            'tipo'   => $chassis->chass_ejes . 'x' . $chassis->chass_medida,
             'id'     => $chassis->chass_id
         ]);
     }

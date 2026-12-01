@@ -143,7 +143,52 @@ class Movimiento extends Model
         'mov_gs_estructura_general',
     ];
 
+    // Movimientos de un equipo: genset, chassis, contenedor o cabezal (por placa)
+    public function scopeDeEquipo($query, string $busqueda)
+    {
+        $busqueda = strtoupper(trim($busqueda));
+        $placaSinGuion = str_replace('-', '', $busqueda);
+
+        return $query
+            ->with(['recinto', 'condicionista', 'digitador', 'chassis', 'genset1', 'genset2'])
+            ->where(function ($q) use ($busqueda, $placaSinGuion) {
+                $q->where('mov_contenedor', $busqueda)
+                    ->orWhereRaw("REPLACE(mov_placacabezal, '-', '') = ?", [$placaSinGuion])
+                    ->orWhereHas('chassis', fn($c) => $c->where('chass_numero', $busqueda))
+                    ->orWhereHas('genset1', fn($g) => $g->where('gen_numero', $busqueda))
+                    ->orWhereHas('genset2', fn($g) => $g->where('gen_numero', $busqueda));
+            })
+            ->orderByDesc('mov_fecha')
+            ->orderByDesc('mov_hora')
+            ->orderByDesc('mov_id');
+    }
+
     // Relaciones
+    public function scopeHistorial($query, string $desde, string $hasta)
+    {
+        return $query
+            ->with(['recinto', 'condicionista', 'digitador', 'chassis', 'genset1', 'genset2'])
+            ->whereBetween('mov_fecha', [$desde, $hasta])
+            ->orderByDesc('mov_fecha')
+            ->orderByDesc('mov_hora')
+            ->orderByDesc('mov_id');
+    }
+
+    public function chassis()
+    {
+        return $this->belongsTo(Chassis::class, 'mov_chassis', 'chass_id');
+    }
+
+    public function genset1()
+    {
+        return $this->belongsTo(Genset::class, 'mov_genset_1', 'gen_id');
+    }
+
+    public function genset2()
+    {
+        return $this->belongsTo(Genset::class, 'mov_genset_2', 'gen_id');
+    }
+
     public function recinto()
     {
         return $this->belongsTo(Recintos::class, 'mov_recinto', 'reci_id');

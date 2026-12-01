@@ -41,7 +41,14 @@ class StoreMovimientoSalidaRequest extends FormRequest
      */
     public function rules(): array
     {
+        $conMotor = ! $this->boolean('sin_motor');
+        $reqMotor1 = $conMotor ? 'required' : 'nullable';
+        $reqMotor2 = ($conMotor && $this->boolean('toggle_genset_2')) ? 'required' : 'nullable';
+
         return [
+            'sin_motor' => 'nullable|boolean',
+            'toggle_genset_2' => 'nullable|boolean',
+
             // Datos generales
             'mov_fecha' => 'required|date',
             'mov_hora' => 'nullable|date_format:H:i',
@@ -75,37 +82,37 @@ class StoreMovimientoSalidaRequest extends FormRequest
             'mov_condicionista' => 'required|integer|exists:users,id',
             'mov_digitador' => 'nullable|integer|exists:users,id',
 
-            // Genset 1
-            'gen_numero_1' => 'nullable|string|max:255',
-            'gen_pv' => 'nullable|string|max:255',
-            'gen_fecha_pv' => 'nullable|date',
-            'gen_horometro_salida' => 'nullable|numeric|min:0',
-            'gen_horometro_ingreso' => 'nullable|numeric|min:0',
+            // Genset 1 (obligatorio salvo despacho sin motor)
+            'gen_numero_1' => $reqMotor1 . '|string|max:255',
+            'gen_pv' => $reqMotor1 . '|string|max:255',
+            'gen_fecha_pv' => $reqMotor1 . '|date',
+            'gen_horometro_salida' => $reqMotor1 . '|numeric|min:0',
+            'gen_horometro_ingreso' => $reqMotor1 . '|numeric|min:0',
 
-            // Genset 2
-            'gen_numero_2' => 'nullable|string|max:255',
-            'gen_pv_2' => 'nullable|string|max:255',
-            'gen_fecha_pv_2' => 'nullable|date',
-            'gen_horometro_salida_2' => 'nullable|numeric|min:0',
-            'gen_horometro_ingreso_2' => 'nullable|numeric|min:0',
+            // Genset 2 (obligatorio solo si se agregó segundo genset)
+            'gen_numero_2' => $reqMotor2 . '|string|max:255',
+            'gen_pv_2' => $reqMotor2 . '|string|max:255',
+            'gen_fecha_pv_2' => $reqMotor2 . '|date',
+            'gen_horometro_salida_2' => $reqMotor2 . '|numeric|min:0',
+            'gen_horometro_ingreso_2' => $reqMotor2 . '|numeric|min:0',
 
             // Combustible 1
-            'mov_comb_galones_salida' => 'nullable|numeric|min:0',
-            'mov_comb_carga' => 'nullable|numeric|min:0',
-            'mov_comb_nivel_ingreso' => 'nullable|numeric|min:0',
-            'mov_comb_tanque' => 'nullable|string|max:255',
-            'mov_comb_puerta' => 'nullable|string|max:255',
-            'mov_comb_panel_1' => 'nullable|string|max:255',
-            'mov_comb_panel_2' => 'nullable|string|max:255',
+            'mov_comb_galones_salida' => $reqMotor1 . '|numeric|min:0',
+            'mov_comb_carga' => $reqMotor1 . '|numeric|min:0',
+            'mov_comb_nivel_ingreso' => $reqMotor1 . '|numeric|min:0',
+            'mov_comb_tanque' => $reqMotor1 . '|string|max:255',
+            'mov_comb_puerta' => $reqMotor1 . '|string|max:255',
+            'mov_comb_panel_1' => $reqMotor1 . '|string|max:255',
+            'mov_comb_panel_2' => $reqMotor1 . '|string|max:255',
 
             // Combustible 2
-            'mov_comb_galones_salida_2' => 'nullable|numeric|min:0',
-            'mov_comb_carga_2' => 'nullable|numeric|min:0',
-            'mov_comb_nivel_ingreso_2' => 'nullable|numeric|min:0',
-            'mov_comb_tanque_2' => 'nullable|string|max:255',
-            'mov_comb_puerta_2' => 'nullable|string|max:255',
-            'mov_comb_panel_1_2' => 'nullable|string|max:255',
-            'mov_comb_panel_2_2' => 'nullable|string|max:255',
+            'mov_comb_galones_salida_2' => $reqMotor2 . '|numeric|min:0',
+            'mov_comb_carga_2' => $reqMotor2 . '|numeric|min:0',
+            'mov_comb_nivel_ingreso_2' => $reqMotor2 . '|numeric|min:0',
+            'mov_comb_tanque_2' => $reqMotor2 . '|string|max:255',
+            'mov_comb_puerta_2' => $reqMotor2 . '|string|max:255',
+            'mov_comb_panel_1_2' => $reqMotor2 . '|string|max:255',
+            'mov_comb_panel_2_2' => $reqMotor2 . '|string|max:255',
 
             // Llantas (1-8 requeridas, 9-12 opcionales)
             'mov_llanta1_1' => 'required|integer|min:0',
@@ -179,6 +186,8 @@ class StoreMovimientoSalidaRequest extends FormRequest
             'mov_conductor.required' => 'El conductor es requerido',
             'mov_chassis.required' => 'El chassis es requerido',
             'mov_condicionista.required' => 'Debe seleccionar un condicionista',
+            'gen_numero_1.required' => 'Debe ingresar un Genset válido o marcar "Despacho sin motor"',
+            'gen_numero_2.required' => 'Debe ingresar el segundo Genset o desmarcar "Agregar segundo Genset/Motor"',
         ];
     }
 }

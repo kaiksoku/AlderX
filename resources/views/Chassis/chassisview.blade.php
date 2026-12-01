@@ -151,7 +151,7 @@
                 &nbsp;&nbsp;&nbsp;
 
                 {{-- EDITAR (SOLO VISUAL) --}}
-                <a href="{{ route('chassis.edit', $item->chass_id) }}"
+                <a href=""
    data-toggle="tooltip"
    title="Editar registro"
    style="margin: 0 8px;">

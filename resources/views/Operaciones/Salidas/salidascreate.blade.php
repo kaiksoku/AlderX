@@ -24,6 +24,14 @@
     </div>
 @endif
 
+@if(session('error'))
+    <div class="mensaje-alert danger">
+        <ul>
+            <li>{{ session('error') }}</li>
+        </ul>
+    </div>
+@endif
+
 @if($errors->any())
     <div class="mensaje-alert danger">
         <ul>
@@ -140,8 +148,7 @@
                             name="mov_contenedor"
                             pattern="[A-Za-z]{4}[0-9]{7}"
                             title="4 letras y 7 números"
-                            value="{{ old('mov_contenedor') }}"
-                            required />
+                            value="{{ old('mov_contenedor') }}" />
 
                         <div class="row">
                             <div class="col-md-6">
@@ -200,7 +207,14 @@
                                 required />
                             <input type="text" class="form-control" name="mov_chassis" id="mov_chassis_id" hidden />
                             
-                        <label>Placa Chassis</label><input type="text" id="placa" name="mov_chass_placa" class="form-control" readonly />
+                        <div class="row">
+                            <div class="col-6">
+                                <label>Placa Chassis</label><input type="text" id="placa" name="mov_chass_placa" class="form-control" readonly />
+                            </div>
+                            <div class="col-6">
+                                <label>Tipo de Chassis</label><input type="text" id="tipo_chassis" class="form-control" readonly />
+                            </div>
+                        </div>
                         <label>PV Chassis</label><input class="form-control" name="mov_pv_chassis" value="{{ old('mov_pv_chassis') }}" required />
                         <label>Fecha PV</label><input type="date" class="form-control" name="mov_fecha_pv_chassis" value="{{ old('mov_fecha_pv_chassis', now()->format('Y-m-d')) }}" required />
                         <label>Hubodómetro</label><input class="form-control" type="number" name="mov_hubodometro" value="{{ old('mov_hubodometro') }}" required />
@@ -412,10 +426,10 @@
 
                     <div style="margin-bottom: 15px; display: flex; gap: 10px; align-items: center;">
                         <div>
-                            <input type="checkbox" id="toggle_genset_2" name="toggle_genset_2">
+                            <input type="checkbox" id="toggle_genset_2" name="toggle_genset_2" value="1" {{ old('toggle_genset_2') ? 'checked' : '' }}>
                             <label for="toggle_genset_2" style="margin-left: 5px; display: inline;">Agregar segundo Genset/Motor</label>
                         </div>
-                        <input type="checkbox" id="sin_motor" name="sin_motor">
+                        <input type="checkbox" id="sin_motor" name="sin_motor" value="1" {{ old('sin_motor') ? 'checked' : '' }}>
                         <label for="sin_motor" style="margin-left: 5px; display: inline;">Despacho sin motor</label>
                     </div>
 

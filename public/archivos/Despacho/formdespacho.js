@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const feedback = document.getElementById('chassis-feedback');
     const btnGuardar = document.getElementById('btn-guardar');
     const inputPlaca = document.getElementById('placa');
+    const inputTipoChassis = document.getElementById('tipo_chassis');
     const inputChassisId = document.getElementById('mov_chassis_id');
 
     let chassisValido = false;
@@ -21,66 +22,50 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const sinMotorCheckbox = document.getElementById('sin_motor');
 
-    if (sinMotorCheckbox) {
+    // Habilita/deshabilita y marca como required los campos de motor y combustible
+    // según "Despacho sin motor" y "Agregar segundo Genset/Motor".
+    function actualizarEstadoMotor() {
 
-        sinMotorCheckbox.addEventListener('change', function () {
+        const toggle2 = document.getElementById('toggle_genset_2');
 
-            sinMotor = this.checked;
+        sinMotor = !!(sinMotorCheckbox && sinMotorCheckbox.checked);
 
-            const motorFields = [
-                document.getElementById('gen_numero'),
-                document.getElementById('gen_id_1'),
-                document.getElementsByName('gen_pv')[0],
-                document.getElementsByName('gen_fecha_pv')[0],
-                document.getElementsByName('gen_horometro_salida')[0],
-                document.getElementsByName('gen_horometro_ingreso')[0],
-                document.getElementById('gen_numero_2'),
-                document.getElementById('gen_id_2'),
-                document.getElementsByName('gen_pv_2')[0],
-                document.getElementsByName('gen_fecha_pv_2')[0],
-                document.getElementsByName('gen_horometro_salida_2')[0],
-                document.getElementsByName('gen_horometro_ingreso_2')[0]
-            ];
-
-            const combustibleFields = [
-                document.getElementsByName('mov_comb_galones_salida')[0],
-                document.getElementsByName('mov_comb_carga')[0],
-                document.getElementsByName('mov_comb_nivel_ingreso')[0],
-                document.getElementsByName('mov_comb_tanque')[0],
-                document.getElementsByName('mov_comb_puerta')[0],
-                document.getElementsByName('mov_comb_panel_1')[0],
-                document.getElementsByName('mov_comb_panel_2')[0],
-                document.getElementsByName('mov_comb_galones_salida_2')[0],
-                document.getElementsByName('mov_comb_carga_2')[0],
-                document.getElementsByName('mov_comb_nivel_ingreso_2')[0],
-                document.getElementsByName('mov_comb_tanque_2')[0],
-                document.getElementsByName('mov_comb_puerta_2')[0],
-                document.getElementsByName('mov_comb_panel_1_2')[0],
-                document.getElementsByName('mov_comb_panel_2_2')[0]
-            ];
-
-            if (sinMotor) {
-
-                motorFields.forEach(f => { if (f) { f.value = ''; f.disabled = true; }});
-                combustibleFields.forEach(f => { if (f) { f.value = ''; f.disabled = true; }});
-
-                if (gensetFeedback) gensetFeedback.textContent = '';
-
-                const gensetFeedback2 = document.getElementById('genset-feedback-2');
-                if (gensetFeedback2) gensetFeedback2.textContent = '';
-
-                gensetValido = true;
-
-            } else {
-
-                motorFields.forEach(f => { if (f) f.disabled = false; });
-                combustibleFields.forEach(f => { if (f) f.disabled = false; });
-
-                gensetValido = false;
+        if (toggle2) {
+            if (sinMotor && toggle2.checked) {
+                toggle2.checked = false;
+                toggle2.dispatchEvent(new Event('change'));
             }
+            toggle2.disabled = sinMotor;
+        }
 
-            actualizarEstadoBotonGuardar();
-        });
+        const segundoActivo = !sinMotor && !!(toggle2 && toggle2.checked);
+
+        const configurar = (selector, habilitado) => {
+            document.querySelectorAll(selector).forEach(f => {
+                f.disabled = !habilitado;
+                // El id oculto del genset se envía pero no lo valida el navegador
+                f.required = habilitado && !f.hidden;
+                if (sinMotor) f.value = '';
+            });
+        };
+
+        configurar('#genset_1_section input, #combustible_1_section input', !sinMotor);
+        configurar('#genset_2_section input, #combustible_2_section input', segundoActivo);
+
+        if (sinMotor) {
+            ['genset-feedback', 'genset-feedback-2'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '';
+            });
+        }
+
+        gensetValido = sinMotor;
+
+        actualizarEstadoBotonGuardar();
+    }
+
+    if (sinMotorCheckbox) {
+        sinMotorCheckbox.addEventListener('change', actualizarEstadoMotor);
     }
 
     // ================= Validación automática de chassis =================
@@ -93,6 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         feedback.textContent = '';
         inputPlaca.value = '';
+        inputTipoChassis.value = '';
         inputChassisId.value = '';
 
         chassisValido = false;
@@ -126,6 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         feedback.style.color = 'green';
 
                         inputPlaca.value = data.placa ?? '';
+                        inputTipoChassis.value = data.tipo ?? '';
                         inputChassisId.value = data.id ?? '';
 
                         chassisValido = true;
@@ -143,6 +130,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         feedback.style.color = 'orange';
 
                         inputPlaca.value = '';
+                        inputTipoChassis.value = '';
                         inputChassisId.value = '';
 
                         chassisValido = false;
@@ -155,6 +143,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         feedback.style.color = 'red';
 
                         inputPlaca.value = '';
+                        inputTipoChassis.value = '';
                         inputChassisId.value = '';
 
                         chassisValido = false;
@@ -415,8 +404,19 @@ gensetConfig.forEach(config => {
                     });
                 }
             }
+
+            actualizarEstadoMotor();
         });
     }
+
+    // Aplicar estado inicial (también al volver con old() tras un error de validación)
+    if (toggleGenset2 && toggleGenset2.checked) {
+        genset2Section.style.display = 'block';
+        gensetContainer.classList.add('dual-genset');
+        combustible2Section.style.display = 'block';
+        combustibleContainer.classList.add('dual-genset');
+    }
+    actualizarEstadoMotor();
 
 });
 
