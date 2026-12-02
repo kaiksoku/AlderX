@@ -583,8 +583,8 @@
                             <label>Galones Salida</label><input class="form-control" name="mov_comb_galones_salida" value="{{ old('mov_comb_galones_salida') }}" required />
                             <div class="row">
                                 <div class="col-6">
-                                    <label>Galones cargados</label>
-                                    <input class="form-control" name="mov_comb_carga" value="{{ old('mov_comb_carga') }}" required />
+                                    <label>Abastecimiento</label>
+                                    <input class="form-control" name="mov_comb_carga" data-opcional value="{{ old('mov_comb_carga') }}" />
                                 </div>
                                 <div class="col-6">
                                     <label>Nivel Ingreso</label>
@@ -616,8 +616,8 @@
                             <label>Galones Salida</label><input class="form-control" name="mov_comb_galones_salida_2" value="{{ old('mov_comb_galones_salida_2') }}" />
                             <div class="row">
                                 <div class="col-6">
-                                    <label>Galones cargados</label>
-                                    <input class="form-control" name="mov_comb_carga_2" value="{{ old('mov_comb_carga_2') }}" />
+                                    <label>Abastecimiento</label>
+                                    <input class="form-control" name="mov_comb_carga_2" data-opcional value="{{ old('mov_comb_carga_2') }}" />
                                 </div>
                                 <div class="col-6">
                                     <label>Nivel Ingreso</label>

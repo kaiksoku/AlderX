@@ -98,7 +98,7 @@ class StoreMovimientoSalidaRequest extends FormRequest
 
             // Combustible 1
             'mov_comb_galones_salida' => $reqMotor1 . '|numeric|min:0',
-            'mov_comb_carga' => $reqMotor1 . '|numeric|min:0',
+            'mov_comb_carga' => 'nullable|numeric|min:0',
             'mov_comb_nivel_ingreso' => $reqMotor1 . '|numeric|min:0',
             'mov_comb_tanque' => $reqMotor1 . '|string|max:255',
             'mov_comb_puerta' => $reqMotor1 . '|string|max:255',
@@ -107,7 +107,7 @@ class StoreMovimientoSalidaRequest extends FormRequest
 
             // Combustible 2
             'mov_comb_galones_salida_2' => $reqMotor2 . '|numeric|min:0',
-            'mov_comb_carga_2' => $reqMotor2 . '|numeric|min:0',
+            'mov_comb_carga_2' => 'nullable|numeric|min:0',
             'mov_comb_nivel_ingreso_2' => $reqMotor2 . '|numeric|min:0',
             'mov_comb_tanque_2' => $reqMotor2 . '|string|max:255',
             'mov_comb_puerta_2' => $reqMotor2 . '|string|max:255',

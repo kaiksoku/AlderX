@@ -92,11 +92,41 @@ class SalidasController extends Controller
             return response()->json($estado);
         }
 
-        return response()->json([
+        $respuesta = [
             'status' => 'valido',
             'id'     => $genset->gen_id,
             'sin_movimientos' => $estado['status'] === 'sin_movimientos',
-        ]);
+        ];
+
+        if (isset($estado['movimiento'])) {
+            $respuesta['ultimo_ingreso'] = $this->datosIngresoGenset($estado['movimiento'], $genset->gen_id);
+        }
+
+        return response()->json($respuesta);
+    }
+
+    /**
+     * Datos con los que el genset ingresó, tomados de la posición (1 o 2) que ocupó en ese ingreso
+     */
+    private function datosIngresoGenset(object $movimiento, $gensetId): array
+    {
+        $n = (string) $movimiento->mov_genset_1 === (string) $gensetId ? 1 : 2;
+        $numero = fn($valor) => $valor === null ? null : (float) $valor;
+        $galIngreso = $movimiento->{"mov_gal_ingreso_$n"};
+        $abastecimiento = $movimiento->{"mov_gal_diferencia_$n"};
+
+        return [
+            'pv'          => $movimiento->{"mov_pvgenset_$n"},
+            'fecha_pv'    => $movimiento->{"mov_gensetfecha_$n"}
+                ? substr((string) $movimiento->{"mov_gensetfecha_$n"}, 0, 10)
+                : null,
+            'horometro'   => $numero($movimiento->{"mov_horometro_ingreso_$n"}),
+            // Nivel con el que quedó el genset: lo que traía más lo que se le abasteció en el ingreso
+            'gal_ingreso' => $galIngreso === null && $abastecimiento === null
+                ? null
+                : (float) $galIngreso + (float) $abastecimiento,
+            'boleta'      => $movimiento->mov_boleta,
+        ];
     }
 
     /**

@@ -176,6 +176,23 @@ class SalidaFormRequestTest extends TestCase
         $this->assertSame(0, DB::table('movimientos')->count());
     }
 
+    public function test_guarda_abastecimiento_tal_cual_y_cero_si_queda_vacio(): void
+    {
+        DB::table('movimientos')->insert(['mov_chassis' => 1, 'mov_tipomovimiento' => 'ingreso', 'mov_recinto' => 1]);
+        $datos = array_merge($this->datosConMotorValidos(true), [
+            'mov_comb_galones_salida' => '30', 'mov_comb_carga' => '5',
+            'mov_comb_galones_salida_2' => '30', 'mov_comb_carga_2' => null,
+        ]);
+
+        $this->post('/salidas', $datos)->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('movimientos', [
+            'mov_tipomovimiento' => 'salida',
+            'mov_gal_salida_1' => '30',
+            'mov_gal_diferencia_1' => '5',
+            'mov_gal_diferencia_2' => '0',
+        ]);
+    }
+
     public function test_despacho_con_motor_guarda_la_revision_genset(): void
     {
         DB::table('movimientos')->insert(['mov_chassis' => 1, 'mov_tipomovimiento' => 'ingreso', 'mov_recinto' => 1]);
@@ -298,6 +315,29 @@ class SalidaFormRequestTest extends TestCase
         $this->flushSession();
         $this->post('/salidas', $this->datosConMotorValidos())->assertSessionHasNoErrors();
         $this->assertDatabaseHas('movimientos', ['mov_chassis' => 1, 'mov_genset_1' => 1, 'mov_tipomovimiento' => 'salida']);
+    }
+
+    public function test_valida_genset_devuelve_datos_del_ultimo_ingreso_segun_su_posicion(): void
+    {
+        $this->get('/ajax/validar-genset?gen_numero=1001')
+            ->assertJson(['status' => 'valido', 'sin_movimientos' => true])
+            ->assertJsonMissing(['ultimo_ingreso']);
+
+        DB::table('movimientos')->insert([
+            'mov_genset_1' => 2, 'mov_genset_2' => 1, 'mov_tipomovimiento' => 'ingreso', 'mov_recinto' => 1,
+            'mov_boleta' => 'B-1',
+            'mov_pvgenset_1' => 'PV-A', 'mov_gensetfecha_1' => '2026-11-01', 'mov_horometro_ingreso_1' => '100.5', 'mov_gal_ingreso_1' => '10',
+            'mov_gal_diferencia_1' => null,
+            'mov_pvgenset_2' => 'PV-B', 'mov_gensetfecha_2' => '2026-11-02', 'mov_horometro_ingreso_2' => '250.5', 'mov_gal_ingreso_2' => '20',
+            'mov_gal_diferencia_2' => '10',
+        ]);
+
+        $this->get('/ajax/validar-genset?gen_numero=1001')->assertJson(['status' => 'valido', 'ultimo_ingreso' => [
+            'pv' => 'PV-B', 'fecha_pv' => '2026-11-02', 'horometro' => 250.5, 'gal_ingreso' => 30.0, 'boleta' => 'B-1',
+        ]]);
+        $this->get('/ajax/validar-genset?gen_numero=1002')->assertJson(['ultimo_ingreso' => [
+            'pv' => 'PV-A', 'fecha_pv' => '2026-11-01', 'horometro' => 100.5, 'gal_ingreso' => 10.0,
+        ]]);
     }
 
     public function test_rechaza_genset_en_taller(): void

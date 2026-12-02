@@ -230,10 +230,8 @@ class GuardarMovimientoSalidaService
             'mov_horometro_salida_1' => $datos['gen_horometro_salida'] ?? null,
             'mov_horometro_ingreso_1' => $datos['gen_horometro_ingreso'] ?? null,
             'mov_gal_salida_1' => $datos['mov_comb_galones_salida'] ?? null,
-            'mov_gal_diferencia_1' => $this->calcularDiferenciaCombustible(
-                $datos['mov_comb_galones_salida'] ?? 0,
-                $datos['mov_comb_carga'] ?? 0
-            ),
+            // Abastecimiento: galones agregados para llegar a la cuota; vacío equivale a 0
+            'mov_gal_diferencia_1' => (float) ($datos['mov_comb_carga'] ?? 0),
             'mov_gal_ingreso_1' => $datos['mov_comb_nivel_ingreso'] ?? null,
             'mov_marchamotanque_1' => $datos['mov_comb_tanque'] ?? null,
             'mov_marchamopuerta_1' => $datos['mov_comb_puerta'] ?? null,
@@ -247,10 +245,7 @@ class GuardarMovimientoSalidaService
             'mov_horometro_salida_2' => $datos['gen_horometro_salida_2'] ?? null,
             'mov_horometro_ingreso_2' => $datos['gen_horometro_ingreso_2'] ?? null,
             'mov_gal_salida_2' => $datos['mov_comb_galones_salida_2'] ?? null,
-            'mov_gal_diferencia_2' => $this->calcularDiferenciaCombustible(
-                $datos['mov_comb_galones_salida_2'] ?? 0,
-                $datos['mov_comb_carga_2'] ?? 0
-            ),
+            'mov_gal_diferencia_2' => (float) ($datos['mov_comb_carga_2'] ?? 0),
             'mov_gal_ingreso_2' => $datos['mov_comb_nivel_ingreso_2'] ?? null,
             'mov_marchamotanque_2' => $datos['mov_comb_tanque_2'] ?? null,
             'mov_marchamopuerta_2' => $datos['mov_comb_puerta_2'] ?? null,
@@ -313,18 +308,6 @@ class GuardarMovimientoSalidaService
             'mov_gs_blindajes' => $datos['mov_gs_blindajes'] ?? null,
             'mov_gs_estructura_general' => $datos['mov_gs_estructura_general'] ?? null,
         ];
-    }
-
-    /**
-     * Calcula la diferencia de combustible (galones salida - galones cargados)
-     */
-    protected function calcularDiferenciaCombustible(?float $salida, ?float $cargados): ?float
-    {
-        if ($salida === null || $cargados === null) {
-            return null;
-        }
-
-        return $salida - $cargados;
     }
 
     /**

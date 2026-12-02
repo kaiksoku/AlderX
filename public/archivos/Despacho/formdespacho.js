@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll(selector).forEach(f => {
                 f.disabled = !habilitado;
                 // El id oculto del genset se envía pero no lo valida el navegador
-                f.required = habilitado && !f.hidden;
+                f.required = habilitado && !f.hidden && !('opcional' in f.dataset);
                 if (sinMotor) f.value = '';
             });
         };
@@ -248,6 +248,8 @@ const gensetConfig = [
         input: document.getElementById('gen_numero'),
         inputId: document.getElementById('gen_id_1'),
         feedback: document.getElementById('genset-feedback'),
+        campos: { pv: 'gen_pv', fecha_pv: 'gen_fecha_pv', horometro: 'gen_horometro_ingreso', gal_ingreso: 'mov_comb_nivel_ingreso' },
+        cargado: false,
         valido: false,
         lastValue: '',
         version: 0
@@ -256,11 +258,51 @@ const gensetConfig = [
         input: document.getElementById('gen_numero_2'),
         inputId: document.getElementById('gen_id_2'),
         feedback: document.getElementById('genset-feedback-2'),
+        campos: { pv: 'gen_pv_2', fecha_pv: 'gen_fecha_pv_2', horometro: 'gen_horometro_ingreso_2', gal_ingreso: 'mov_comb_nivel_ingreso_2' },
+        cargado: false,
         valido: true,
         lastValue: '',
         version: 0
     }
 ];
+
+// ================= Datos del último ingreso del genset =================
+
+function campoGenset(config, clave) {
+    return document.querySelector(`input[name="${config.campos[clave]}"]`);
+}
+
+// Quita solo lo que se cargó automáticamente; los campos de salida nunca se tocan
+function limpiarDatosIngresoGenset(config) {
+    if (!config.cargado) return;
+
+    config.cargado = false;
+    Object.keys(config.campos).forEach(clave => {
+        const campo = campoGenset(config, clave);
+        if (!campo) return;
+        campo.value = clave === 'fecha_pv' ? new Date().toLocaleDateString('en-CA') : '';
+    });
+}
+
+function cargarDatosIngresoGenset(config, datos) {
+    limpiarDatosIngresoGenset(config);
+    if (!datos) return;
+
+    const valores = {
+        pv: datos.pv,
+        fecha_pv: datos.fecha_pv,
+        horometro: datos.horometro,
+        gal_ingreso: datos.gal_ingreso
+    };
+
+    Object.entries(valores).forEach(([clave, valor]) => {
+        const campo = campoGenset(config, clave);
+        if (campo && valor !== null && valor !== undefined && valor !== '') {
+            campo.value = valor;
+            config.cargado = true;
+        }
+    });
+}
 
 // 🔥 NUEVO: saber cuál fue el último editado
 let ultimoEditado = null;
@@ -344,6 +386,7 @@ function validarGensetItem(config) {
 
         config.valido = (config === gensetConfig[1]);
 
+        limpiarDatosIngresoGenset(config);
         if (config.feedback) config.feedback.textContent = '';
         if (config.inputId) config.inputId.value = '';
 
@@ -369,12 +412,14 @@ function validarGensetItem(config) {
                     config.feedback.style.color = 'green';
                     config.inputId.value = data.id ?? '';
                     config.valido = true;
+                    cargarDatosIngresoGenset(config, data.ultimo_ingreso);
                 break;
 
                 case 'taller':
                     config.feedback.textContent = '⚠ Genset en taller';
                     config.feedback.style.color = 'orange';
                     config.valido = false;
+                    limpiarDatosIngresoGenset(config);
                     if (config.inputId) config.inputId.value = '';
                 break;
 
@@ -382,6 +427,7 @@ function validarGensetItem(config) {
                     config.feedback.textContent = '✖ Genset no existe';
                     config.feedback.style.color = 'red';
                     config.valido = false;
+                    limpiarDatosIngresoGenset(config);
                     if (config.inputId) config.inputId.value = '';
                 break;
 
@@ -390,6 +436,7 @@ function validarGensetItem(config) {
                     config.feedback.textContent = '✖ ' + data.mensaje;
                     config.feedback.style.color = 'red';
                     config.valido = false;
+                    limpiarDatosIngresoGenset(config);
                     if (config.inputId) config.inputId.value = '';
                     mostrarMensajeError((config === gensetConfig[0] ? 'Genset 1: ' : 'Genset 2: ') + data.mensaje);
                 break;
@@ -434,6 +481,7 @@ gensetConfig.forEach(config => {
         config.lastValue = '';
         config.version++;
 
+        limpiarDatosIngresoGenset(config);
         if (config.inputId) config.inputId.value = '';
 
         evaluarGensets();
