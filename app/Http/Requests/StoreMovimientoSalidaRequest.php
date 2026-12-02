@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Chassis;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreMovimientoSalidaRequest extends FormRequest
@@ -44,6 +45,8 @@ class StoreMovimientoSalidaRequest extends FormRequest
         $conMotor = ! $this->boolean('sin_motor');
         $reqMotor1 = $conMotor ? 'required' : 'nullable';
         $reqMotor2 = ($conMotor && $this->boolean('toggle_genset_2')) ? 'required' : 'nullable';
+        // Chassis de 3 ejes usa 12 llantas; de 2 ejes usa 8 y las otras 4 pueden quedar vacías
+        $reqLlantasExtra = Chassis::whereKey($this->input('mov_chassis'))->value('chass_ejes') == 3 ? 'required' : 'nullable';
 
         return [
             'sin_motor' => 'nullable|boolean',
@@ -114,7 +117,7 @@ class StoreMovimientoSalidaRequest extends FormRequest
             'mov_comb_panel_1_2' => $reqMotor2 . '|string|max:255',
             'mov_comb_panel_2_2' => $reqMotor2 . '|string|max:255',
 
-            // Llantas (1-8 requeridas, 9-12 opcionales)
+            // Llantas (1-8 requeridas; 9-12 solo si el chassis es de 3 ejes)
             'mov_llanta1_1' => 'required|integer|min:0',
             'mov_llanta1_2' => 'required|integer|min:0',
             'mov_llanta1_3' => 'required|string|max:255',
@@ -139,18 +142,18 @@ class StoreMovimientoSalidaRequest extends FormRequest
             'mov_llanta8_1' => 'required|integer|min:0',
             'mov_llanta8_2' => 'required|integer|min:0',
             'mov_llanta8_3' => 'required|string|max:255',
-            'mov_llanta9_1' => 'nullable|integer|min:0',
-            'mov_llanta9_2' => 'nullable|integer|min:0',
-            'mov_llanta9_3' => 'nullable|string|max:255',
-            'mov_llanta10_1' => 'nullable|integer|min:0',
-            'mov_llanta10_2' => 'nullable|integer|min:0',
-            'mov_llanta10_3' => 'nullable|string|max:255',
-            'mov_llanta11_1' => 'nullable|integer|min:0',
-            'mov_llanta11_2' => 'nullable|integer|min:0',
-            'mov_llanta11_3' => 'nullable|string|max:255',
-            'mov_llanta12_1' => 'nullable|integer|min:0',
-            'mov_llanta12_2' => 'nullable|integer|min:0',
-            'mov_llanta12_3' => 'nullable|string|max:255',
+            'mov_llanta9_1' => $reqLlantasExtra . '|integer|min:0',
+            'mov_llanta9_2' => $reqLlantasExtra . '|integer|min:0',
+            'mov_llanta9_3' => $reqLlantasExtra . '|string|max:255',
+            'mov_llanta10_1' => $reqLlantasExtra . '|integer|min:0',
+            'mov_llanta10_2' => $reqLlantasExtra . '|integer|min:0',
+            'mov_llanta10_3' => $reqLlantasExtra . '|string|max:255',
+            'mov_llanta11_1' => $reqLlantasExtra . '|integer|min:0',
+            'mov_llanta11_2' => $reqLlantasExtra . '|integer|min:0',
+            'mov_llanta11_3' => $reqLlantasExtra . '|string|max:255',
+            'mov_llanta12_1' => $reqLlantasExtra . '|integer|min:0',
+            'mov_llanta12_2' => $reqLlantasExtra . '|integer|min:0',
+            'mov_llanta12_3' => $reqLlantasExtra . '|string|max:255',
 
             // Observaciones
             'mov_observaciones' => 'nullable|string|max:5000',

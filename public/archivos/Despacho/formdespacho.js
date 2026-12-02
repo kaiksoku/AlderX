@@ -83,6 +83,17 @@ document.addEventListener('DOMContentLoaded', function () {
         sinMotorCheckbox.addEventListener('change', actualizarEstadoMotor);
     }
 
+    // Llantas 9-12: obligatorias solo si el chassis es de 3 ejes (12 llantas)
+    function aplicarEjesLlantas(ejes) {
+        const requeridas = Number(ejes) === 3;
+        for (let i = 9; i <= 12; i++) {
+            [1, 2, 3].forEach(n => {
+                const campo = document.querySelector(`input[name="mov_llanta${i}_${n}"]`);
+                if (campo) campo.required = requeridas;
+            });
+        }
+    }
+
     // ================= Validación automática de chassis =================
 
     let chassisTimeout;
@@ -99,6 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
         inputPlaca.value = '';
         inputTipoChassis.value = '';
         inputChassisId.value = '';
+        aplicarEjesLlantas(null);
 
         chassisValido = false;
         chassisPermiteSalida = false;
@@ -142,6 +154,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         inputPlaca.value = data.placa ?? '';
                         inputTipoChassis.value = data.tipo ?? '';
                         inputChassisId.value = data.id ?? '';
+                        aplicarEjesLlantas(data.ejes);
 
                         chassisValido = true;
 
@@ -166,6 +179,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         inputPlaca.value = '';
                         inputTipoChassis.value = '';
                         inputChassisId.value = '';
+                        aplicarEjesLlantas(null);
 
                         chassisValido = false;
 
@@ -179,6 +193,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         inputPlaca.value = '';
                         inputTipoChassis.value = '';
                         inputChassisId.value = '';
+                        aplicarEjesLlantas(null);
 
                         chassisValido = false;
 

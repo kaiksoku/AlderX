@@ -33,6 +33,7 @@ class SalidaFormRequestTest extends TestCase
             $table->id('chass_id');
             $table->string('chass_numero');
             $table->string('chass_estado');
+            $table->unsignedTinyInteger('chass_ejes')->nullable();
         });
         Schema::create('genset', function (Blueprint $table) {
             $table->id('gen_id');
@@ -359,6 +360,35 @@ class SalidaFormRequestTest extends TestCase
         $this->assertNotNull($salida);
         $this->assertNull($salida->mov_genset_1);
         $this->assertNull($salida->mov_genset_2);
+    }
+
+    public function test_llantas_9_a_12_solo_son_obligatorias_en_chassis_de_3_ejes(): void
+    {
+        DB::table('chassis')->where('chass_id', 1)->update(['chass_ejes' => 2]);
+        DB::table('chassis')->insert(['chass_id' => 2, 'chass_numero' => '1241', 'chass_estado' => 'Disponible', 'chass_ejes' => 3]);
+
+        $this->from('/salidas')->post('/salidas', $this->datosSalida(1))->assertSessionHasNoErrors();
+
+        $this->flushSession();
+        $this->from('/salidas')->post('/salidas', $this->datosSalida(2))
+            ->assertSessionHasErrors(['mov_llanta9_1', 'mov_llanta10_2', 'mov_llanta11_3', 'mov_llanta12_1']);
+        $this->assertSame(1, DB::table('movimientos')->count());
+
+        $datos = $this->datosSalida(2);
+        for ($i = 9; $i <= 12; $i++) {
+            $datos["mov_llanta{$i}_1"] = '10';
+            $datos["mov_llanta{$i}_2"] = '10';
+            $datos["mov_llanta{$i}_3"] = 'Marca';
+        }
+        $this->flushSession();
+        $this->post('/salidas', $datos)->assertSessionHasNoErrors();
+        $this->assertSame(2, DB::table('movimientos')->count());
+    }
+
+    public function test_valida_chassis_devuelve_los_ejes(): void
+    {
+        DB::table('chassis')->where('chass_id', 1)->update(['chass_ejes' => 3]);
+        $this->get('/ajax/validar-chassis?chass_numero=1240')->assertJson(['status' => 'valido', 'ejes' => 3]);
     }
 
     private function datosConMotorValidos(bool $segundo = false): array

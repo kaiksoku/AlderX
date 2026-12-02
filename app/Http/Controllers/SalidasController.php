@@ -60,6 +60,7 @@ class SalidasController extends Controller
             'status' => 'valido',
             'placa'  => $chassis->chass_placa,
             'tipo'   => $chassis->chass_ejes . 'x' . $chassis->chass_medida,
+            'ejes'   => (int) $chassis->chass_ejes,
             'id'     => $chassis->chass_id
         ]);
     }
