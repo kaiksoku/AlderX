@@ -15,11 +15,27 @@ class StoreMovimientoSalidaRequest extends FormRequest
         return auth()->check();
     }
 
+    private function chassisTresEjes(): bool
+    {
+        return Chassis::whereKey($this->input('mov_chassis'))->value('chass_ejes') == 3;
+    }
+
     /**
      * Prepare the data for validation.
      */
     protected function prepareForValidation(): void
     {
+        // Un chassis de 2 ejes solo tiene 8 llantas: se ignoran las llantas 9-12 que lleguen
+        if (! $this->chassisTresEjes()) {
+            $vacias = [];
+            for ($i = 9; $i <= 12; $i++) {
+                foreach ([1, 2, 3] as $n) {
+                    $vacias["mov_llanta{$i}_{$n}"] = null;
+                }
+            }
+            $this->merge($vacias);
+        }
+
         // Sanitizar y normalizar datos de inspecciones
         $inspections = [
             'mov_ch_suspension', 'mov_ch_guardafangos', 'mov_ch_patas', 
@@ -46,7 +62,7 @@ class StoreMovimientoSalidaRequest extends FormRequest
         $reqMotor1 = $conMotor ? 'required' : 'nullable';
         $reqMotor2 = ($conMotor && $this->boolean('toggle_genset_2')) ? 'required' : 'nullable';
         // Chassis de 3 ejes usa 12 llantas; de 2 ejes usa 8 y las otras 4 pueden quedar vacías
-        $reqLlantasExtra = Chassis::whereKey($this->input('mov_chassis'))->value('chass_ejes') == 3 ? 'required' : 'nullable';
+        $reqLlantasExtra = $this->chassisTresEjes() ? 'required' : 'nullable';
 
         return [
             'sin_motor' => 'nullable|boolean',

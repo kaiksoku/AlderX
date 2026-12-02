@@ -83,13 +83,17 @@ document.addEventListener('DOMContentLoaded', function () {
         sinMotorCheckbox.addEventListener('change', actualizarEstadoMotor);
     }
 
-    // Llantas 9-12: obligatorias solo si el chassis es de 3 ejes (12 llantas)
+    // Llantas 9-12: obligatorias en chassis de 3 ejes (12 llantas) y de solo lectura en los de 2 ejes (8 llantas)
     function aplicarEjesLlantas(ejes) {
         const requeridas = Number(ejes) === 3;
+        const soloLectura = Number(ejes) === 2;
         for (let i = 9; i <= 12; i++) {
             [1, 2, 3].forEach(n => {
                 const campo = document.querySelector(`input[name="mov_llanta${i}_${n}"]`);
-                if (campo) campo.required = requeridas;
+                if (!campo) return;
+                campo.required = requeridas;
+                campo.readOnly = soloLectura;
+                if (soloLectura) campo.value = '';
             });
         }
     }

@@ -367,9 +367,10 @@ class SalidaFormRequestTest extends TestCase
         DB::table('chassis')->where('chass_id', 1)->update(['chass_ejes' => 2]);
         DB::table('chassis')->insert(['chass_id' => 2, 'chass_numero' => '1241', 'chass_estado' => 'Disponible', 'chass_ejes' => 3]);
 
-        $this->from('/salidas')->post('/salidas', $this->datosSalida(1))->assertSessionHasNoErrors();
-
-        $this->flushSession();
+        $this->from('/salidas')->post('/salidas', $this->datosSalida(1) + ['mov_llanta9_1' => '5', 'mov_llanta9_3' => 'Marca'])
+            ->assertSessionHasNoErrors();
+        $this->assertNull(DB::table('movimientos')->where('mov_chassis', 1)->value('mov_llanta9_quemado'));
+        $this->assertNull(DB::table('movimientos')->where('mov_chassis', 1)->value('mov_llanta9_marca'));
         $this->from('/salidas')->post('/salidas', $this->datosSalida(2))
             ->assertSessionHasErrors(['mov_llanta9_1', 'mov_llanta10_2', 'mov_llanta11_3', 'mov_llanta12_1']);
         $this->assertSame(1, DB::table('movimientos')->count());
