@@ -10,7 +10,7 @@ use App\Models\Movimiento;
 use App\Http\Requests\StoreMovimientoSalidaRequest;
 use App\Services\GuardarMovimientoSalidaService;
 use App\Services\TicketNumberService;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Exception;
 
 class SalidasController extends Controller
@@ -69,6 +69,10 @@ class SalidasController extends Controller
      */
     public function validarGenset(Request $request)
     {
+        $request->validate([
+            'gen_numero' => 'required|numeric'
+        ]);
+
         $genset = Genset::where('gen_numero', $request->gen_numero)->first();
 
         if (!$genset) {
@@ -77,15 +81,21 @@ class SalidasController extends Controller
             ]);
         }
 
-        if ($genset->gen_estado === 'taller') {
+        if (strtolower($genset->gen_estado) === 'taller') {
             return response()->json([
                 'status' => 'taller'
             ]);
         }
 
+        $estado = $this->guardarService->obtenerEstadoIngresoGenset($genset->gen_id, auth()->user()->recinto);
+        if (!in_array($estado['status'], ['valido', 'sin_movimientos'], true)) {
+            return response()->json($estado);
+        }
+
         return response()->json([
             'status' => 'valido',
-            'id'     => $genset->gen_id
+            'id'     => $genset->gen_id,
+            'sin_movimientos' => $estado['status'] === 'sin_movimientos',
         ]);
     }
 
@@ -109,38 +119,13 @@ class SalidasController extends Controller
             ]);
         }
 
-        $recintoActual = auth()->user()->recinto;
+        $estado = $this->guardarService->obtenerEstadoIngreso($chassis->chass_id, auth()->user()->recinto);
 
-        // Buscar el último movimiento del chassis USANDO SU ID
-        $ultimoMovimiento = DB::table('movimientos')
-            ->where('mov_chassis', $chassis->chass_id)  // 🔥 Buscar por ID del chassis
-            ->orderBy('mov_id', 'desc')
-            ->first();
-
-        // Si no hay movimiento, el chassis nunca ha entrado al sistema
-        if (!$ultimoMovimiento) {
-            return response()->json([
-                'status' => 'sin_movimientos',
-                'mensaje' => 'El chassis no tiene historial de movimientos'
-            ]);
+        if ($estado['status'] !== 'valido') {
+            return response()->json($estado);
         }
 
-        // Si el último movimiento NO es un ingreso, alertar
-        if ($ultimoMovimiento->mov_tipomovimiento !== 'ingreso') {
-            return response()->json([
-                'status' => 'no_es_ingreso',
-                'mensaje' => 'El chassis no ha ingresado al recinto. El último movimiento registrado no es un ingreso.'
-            ]);
-        }
-
-        // Si el último ingreso no es del recinto actual, alertar
-        if ($ultimoMovimiento->mov_recinto != $recintoActual) {
-            return response()->json([
-                'status' => 'ingreso_otro_recinto',
-                'mensaje' => 'El último ingreso del chassis fue en otro recinto, no en el actual.'
-            ]);
-        }
-
+        $ultimoMovimiento = $estado['movimiento'];
         // Si llegamos aquí, tenemos un ingreso válido del mismo recinto
         // Contar cuántas llantas tiene registradas
         $llantas = [];
@@ -201,6 +186,8 @@ class SalidasController extends Controller
             return redirect()->route('salidas')
                 ->with('mensaje', 'Salida creada con éxito, número de boleta: ' . $resultado['boleta']);
 
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Exception $e) {
             // Redirección con mensaje de error
             return redirect()->back()

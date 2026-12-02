@@ -246,7 +246,7 @@
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="llantasModalLabel">Inspección de Llantas</h5>
+                <h5 class="modal-title" id="llantasModalLabel">Inspecciones</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -401,6 +401,73 @@
                                     <div class="col-2">
                                         <label></label>
                                         <input name="mov_llanta12_3" class="form-control" type="text" style="text-transform: uppercase;" placeholder="MARCA" value="{{ old('mov_llanta12_3') }}" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {{-- ================= INSPECCIONES ================= --}}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-section">
+                                        <h6>Revisión Chassis</h6>
+                                        <table class="table table-bordered text-center">
+                                            <thead>
+                                                <tr>
+                                                    <th>Sistema</th>
+                                                    <th class="text-success">Bueno</th>
+                                                    <th class="text-danger">Malo</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @php
+                                                    $chassisItems = ['Suspension','Guardafangos','Patas','Luces','Seguridad','Estructura General'];
+                                                @endphp
+
+                                                @foreach($chassisItems as $item)
+                                                <tr>
+                                                    <td>{{ $item }}</td>
+                                                    <td>
+                                                        <input type="radio" name="mov_ch_{{ strtolower(str_replace(' ', '_', $item)) }}" value="bueno" required style="accent-color:#28a745;">
+                                                    </td>
+                                                    <td>
+                                                        <input type="radio" name="mov_ch_{{ strtolower(str_replace(' ', '_', $item)) }}" value="malo">
+                                                    </td>
+                                                </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-section">
+                                        <h6>Revisión Genset</h6>
+                                        <table id="revision_genset" class="table table-bordered text-center">
+                                            <thead>
+                                                <tr>
+                                                    <th>Sistema</th>
+                                                    <th class="text-success">Bueno</th>
+                                                    <th class="text-danger">Malo</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @php
+                                                    $gensetItems = ['Puertas','Tapon','Argolla','Blindajes','Estructura General'];
+                                                @endphp
+
+                                                @foreach($gensetItems as $item)
+                                                <tr>
+                                                    <td>{{ $item }}</td>
+                                                    <td>
+                                                        <input type="radio" name="mov_gs_{{ strtolower(str_replace(' ', '_', $item)) }}" value="bueno" required style="accent-color:#28a745;">
+                                                    </td>
+                                                    <td>
+                                                        <input type="radio" name="mov_gs_{{ strtolower(str_replace(' ', '_', $item)) }}" value="malo">
+                                                    </td>
+                                                </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
@@ -582,77 +649,6 @@
                 </div>
 
             </div>
-            {{-- ================= INSPECCIONES ================= --}}
-            <div class="row">
-
-                <!-- ================= CHASSIS ================= -->
-                <div class="col-md-6">
-                    <div class="form-section">
-                    <h6>Revisión Chassis</h6>
-                    <table class="table table-bordered text-center">
-                        <thead>
-                            <tr>
-                                <th>Sistema</th>
-                                <th class="text-success">Bueno</th>
-                                <th class="text-danger">Malo</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @php
-                                $chassisItems = ['Suspension','Guardafangos','Patas','Luces','Seguridad','Estructura General'];
-                            @endphp
-
-                            @foreach($chassisItems as $item)
-                            <tr>
-                                <td>{{ $item }}</td>
-                                <td>
-                                    <input type="radio" name="mov_ch_{{ strtolower(str_replace(' ', '_', $item)) }}" value="bueno" required style="accent-color:#28a745;">
-                                </td>
-                                <td>
-                                    <input type="radio" name="mov_ch_{{ strtolower(str_replace(' ', '_', $item)) }}" value="malo">
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                    </div>
-                </div>
-
-                <!-- ================= GENSET ================= -->
-                <div class="col-md-6">
-                     <div class="form-section">
-                    <h6>Revisión Genset</h6>
-                    <table class="table table-bordered text-center">
-                        <thead>
-                            <tr>
-                                <th>Sistema</th>
-                                <th class="text-success">Bueno</th>
-                                <th class="text-danger">Malo</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @php
-                                $gensetItems = ['Puertas','Tapon','Argolla','Blindajes','Estructura General'];
-                            @endphp
-
-                            @foreach($gensetItems as $item)
-                            <tr>
-                                <td>{{ $item }}</td>
-                                <td>
-                                    <input type="radio" name="mov_gs_{{ strtolower(str_replace(' ', '_', $item)) }}" value="bueno" required style="accent-color:#28a745;">
-                                </td>
-                                <td>
-                                    <input type="radio" name="mov_gs_{{ strtolower(str_replace(' ', '_', $item)) }}" value="malo">
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                    </div>
-                </div>
-
-            </div>
-
             {{-- ================= OBSERVACIONES ================= --}}
             <div class="form-section">
                 <h6>Observaciones</h6>
@@ -709,10 +705,12 @@ document.addEventListener('DOMContentLoaded', function () {
 /**
  * Obtiene el último ingreso del chassis y pre-llena los campos del formulario
  */
-function obtenerUltimoIngresoChassis(chassis_numero) {
-    fetch(`{{ route('obtener-ultimo-ingreso-chassis') }}?chass_numero=${encodeURIComponent(chassis_numero)}`)
+function obtenerUltimoIngresoChassis(chassis_numero, sigueActual) {
+    return fetch(`{{ route('obtener-ultimo-ingreso-chassis') }}?chass_numero=${encodeURIComponent(chassis_numero)}`)
         .then(response => response.json())
         .then(data => {
+            if (!sigueActual()) return false;
+
             if (data.status === 'valido') {
                 // Pre-llenar PV Chassis
                 if (data.pv_chassis) {
@@ -746,7 +744,11 @@ function obtenerUltimoIngresoChassis(chassis_numero) {
                     mostrarMensajeExito(`Se cargaron datos del último ingreso (${data.cantidad_llantas} llantas). Verifica que coincidan con el estado actual.`);
                 }
             } else if (data.status === 'no_es_ingreso' || data.status === 'ingreso_otro_recinto' || data.status === 'sin_movimientos') {
-                mostrarMensajeError(data.mensaje);
+                if (data.status === 'sin_movimientos') {
+                    mostrarMensajeExito('El chassis no tiene movimientos. Puede registrar su primera salida.');
+                } else {
+                    mostrarMensajeError(data.mensaje);
+                }
                 // Limpiar campos de llantas
                 for (let i = 1; i <= 12; i++) {
                     document.querySelector(`input[name="mov_llanta${i}_1"]`).value = '';
@@ -756,10 +758,15 @@ function obtenerUltimoIngresoChassis(chassis_numero) {
                 document.querySelector('input[name="mov_pv_chassis"]').value = '';
                 document.querySelector('input[name="mov_hubodometro"]').value = '';
             }
+
+            return data.status === 'valido' || data.status === 'sin_movimientos';
         })
         .catch(error => {
             console.error('Error:', error);
-            mostrarMensajeError('Error al buscar el último ingreso del chassis');
+            if (sigueActual()) {
+                mostrarMensajeError('Error al buscar el último ingreso del chassis');
+            }
+            return null;
         });
 }
 

@@ -9,7 +9,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const inputChassisId = document.getElementById('mov_chassis_id');
 
     let chassisValido = false;
-    let chassisTieneIngresoValido = false;
+    let chassisPermiteSalida = false;
+    let gensetValido = false;
     let sinMotor = false;
 
     function actualizarEstadoBotonGuardar() {
@@ -52,6 +53,20 @@ document.addEventListener('DOMContentLoaded', function () {
         configurar('#genset_1_section input, #combustible_1_section input', !sinMotor);
         configurar('#genset_2_section input, #combustible_2_section input', segundoActivo);
 
+        document.querySelectorAll('#revision_genset input[type="radio"]').forEach(radio => {
+            radio.disabled = sinMotor;
+            radio.required = !sinMotor && radio.value === 'bueno';
+            if (sinMotor) radio.checked = false;
+        });
+
+        gensetConfig.forEach((config, index) => {
+            if (sinMotor || (index === 1 && !segundoActivo)) {
+                config.version++;
+                config.valido = false;
+                config.lastValue = '';
+            }
+        });
+
         if (sinMotor) {
             ['genset-feedback', 'genset-feedback-2'].forEach(id => {
                 const el = document.getElementById(id);
@@ -71,10 +86,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // ================= Validación automática de chassis =================
 
     let chassisTimeout;
+    let ultimoChassisValidado = null;
+    let versionChassis = 0;
 
     input.addEventListener('input', function () {
 
         this.value = this.value.replace(/\D/g, '');
+        ultimoChassisValidado = null;
+        versionChassis++;
 
         feedback.textContent = '';
         inputPlaca.value = '';
@@ -82,6 +101,7 @@ document.addEventListener('DOMContentLoaded', function () {
         inputChassisId.value = '';
 
         chassisValido = false;
+        chassisPermiteSalida = false;
 
         actualizarEstadoBotonGuardar();
 
@@ -92,6 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function validarChassis() {
 
+        clearTimeout(chassisTimeout);
         const valor = input.value.trim();
 
         if (valor === '') {
@@ -100,9 +121,16 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        if (valor === ultimoChassisValidado) return;
+
+        ultimoChassisValidado = valor;
+        const version = versionChassis;
+
         fetch(`/ajax/validar-chassis?chass_numero=${valor}`)
             .then(res => res.json())
             .then(data => {
+
+                if (version !== versionChassis) return;
 
                 switch (data.status) {
 
@@ -119,7 +147,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
                         // 🔥 NUEVO: Obtener último ingreso cuando el chassis es válido
                         if (typeof obtenerUltimoIngresoChassis === 'function') {
-                            obtenerUltimoIngresoChassis(valor);
+                            obtenerUltimoIngresoChassis(valor, () => version === versionChassis)
+                                .then(puedeSalir => {
+                                    if (version === versionChassis) {
+                                        chassisPermiteSalida = puedeSalir === true;
+                                        if (puedeSalir === null) ultimoChassisValidado = null;
+                                    }
+                                });
                         }
 
                     break;
@@ -155,6 +189,8 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .catch(() => {
 
+                if (version !== versionChassis) return;
+                ultimoChassisValidado = null;
                 feedback.textContent = '';
 
                 chassisValido = false;
@@ -174,6 +210,37 @@ document.addEventListener('DOMContentLoaded', function () {
 
     });
 
+    input.form.addEventListener('submit', function (e) {
+        if (!chassisValido || !chassisPermiteSalida) {
+            e.preventDefault();
+            feedback.textContent = '⚠ El chassis debe estar disponible y, si tiene movimientos, su último ingreso debe ser en este recinto';
+            feedback.style.color = 'red';
+            input.focus();
+        }
+    });
+
+    const llantasModal = document.getElementById('llantasModal');
+    let primerCampoInvalido = null;
+
+    input.form.addEventListener('invalid', function (e) {
+        if (!primerCampoInvalido) {
+            primerCampoInvalido = e.target;
+            setTimeout(() => {
+                const campo = primerCampoInvalido;
+                primerCampoInvalido = null;
+                if (llantasModal.contains(campo) && !llantasModal.classList.contains('show')) {
+                    $(llantasModal).one('shown.bs.modal', () => campo.reportValidity());
+                    $(llantasModal).modal('show');
+                }
+            }, 0);
+        }
+
+        if (!llantasModal.classList.contains('show')
+            && (llantasModal.contains(e.target) || llantasModal.contains(primerCampoInvalido))) {
+            e.preventDefault();
+        }
+    }, true);
+
 // ================= Validación Genset PRO =================
 
 const gensetConfig = [
@@ -182,14 +249,16 @@ const gensetConfig = [
         inputId: document.getElementById('gen_id_1'),
         feedback: document.getElementById('genset-feedback'),
         valido: false,
-        lastValue: ''
+        lastValue: '',
+        version: 0
     },
     {
         input: document.getElementById('gen_numero_2'),
         inputId: document.getElementById('gen_id_2'),
         feedback: document.getElementById('genset-feedback-2'),
         valido: true,
-        lastValue: ''
+        lastValue: '',
+        version: 0
     }
 ];
 
@@ -219,14 +288,17 @@ function validarDuplicados() {
                 ultimoEditado.feedback.style.color = 'red';
             }
 
-            ultimoEditado.valido = false;
-
-            // 🔥 SOLO limpiar ID del que se acaba de escribir
-            if (ultimoEditado.inputId) ultimoEditado.inputId.value = '';
         }
 
         return false;
     }
+
+    gensetConfig.forEach(config => {
+        if (config.feedback && config.feedback.textContent === '✖ Genset duplicado') {
+            config.feedback.textContent = config.valido ? '✔ Genset válido' : '';
+            config.feedback.style.color = config.valido ? 'green' : '';
+        }
+    });
 
     return true;
 }
@@ -266,6 +338,7 @@ function validarGensetItem(config) {
     if (valor === config.lastValue) return;
 
     config.lastValue = valor;
+    const version = config.version;
 
     if (valor === '') {
 
@@ -279,13 +352,20 @@ function validarGensetItem(config) {
     }
 
     fetch(`/ajax/validar-genset?gen_numero=${valor}`)
-        .then(res => res.json())
+        .then(res => {
+            if (!res.ok) throw new Error('Error al validar el genset');
+            return res.json();
+        })
         .then(data => {
+
+            if (version !== config.version || config.input.disabled) return;
 
             switch (data.status) {
 
                 case 'valido':
-                    config.feedback.textContent = '✔ Genset válido';
+                    config.feedback.textContent = data.sin_movimientos
+                        ? '✔ Sin movimientos: se permite la primera salida'
+                        : '✔ Genset válido';
                     config.feedback.style.color = 'green';
                     config.inputId.value = data.id ?? '';
                     config.valido = true;
@@ -304,12 +384,30 @@ function validarGensetItem(config) {
                     config.valido = false;
                     if (config.inputId) config.inputId.value = '';
                 break;
+
+                case 'no_es_ingreso':
+                case 'ingreso_otro_recinto':
+                    config.feedback.textContent = '✖ ' + data.mensaje;
+                    config.feedback.style.color = 'red';
+                    config.valido = false;
+                    if (config.inputId) config.inputId.value = '';
+                    mostrarMensajeError((config === gensetConfig[0] ? 'Genset 1: ' : 'Genset 2: ') + data.mensaje);
+                break;
+
+                default:
+                    throw new Error('Respuesta inesperada al validar el genset');
             }
 
             evaluarGensets();
         })
-        .catch(() => {
-            if (config.feedback) config.feedback.textContent = '';
+        .catch(error => {
+            if (version !== config.version || config.input.disabled) return;
+            console.error('Error al validar el genset:', error);
+            config.lastValue = '';
+            if (config.feedback) {
+                config.feedback.textContent = '⚠ Error al validar el genset; inténtalo de nuevo';
+                config.feedback.style.color = 'red';
+            }
             config.valido = false;
             if (config.inputId) config.inputId.value = '';
             evaluarGensets();
@@ -334,10 +432,32 @@ gensetConfig.forEach(config => {
 
         config.valido = false;
         config.lastValue = '';
+        config.version++;
 
         if (config.inputId) config.inputId.value = '';
 
         evaluarGensets();
+    });
+
+    input.form.addEventListener('submit', function (e) {
+        if (e.defaultPrevented || sinMotor) return;
+
+        if (!validarDuplicados()) {
+            e.preventDefault();
+            if (ultimoEditado) ultimoEditado.input.focus();
+            return;
+        }
+
+        const invalido = gensetConfig.find(config => !config.input.disabled && !config.valido);
+        if (invalido) {
+            e.preventDefault();
+            validarGensetItem(invalido);
+            if (!invalido.feedback.textContent) {
+                invalido.feedback.textContent = '⚠ Valida el genset antes de guardar';
+                invalido.feedback.style.color = 'red';
+            }
+            invalido.input.focus();
+        }
     });
 
     config.input.addEventListener('blur', () => validarGensetItem(config));

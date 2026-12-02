@@ -185,20 +185,27 @@ La implementación de Phase 2 ha sido completada exitosamente. El sistema está 
 
 2. **Usuario completa y envía formulario**
    - Formulario tiene action `{{ route('salidas.store') }}`
-   - JavaScript intercepta submit y envía AJAX POST
+   - El formulario envía un POST normal
 
 3. **Validación del lado del cliente**
    - Hora formateada correctamente (HH:mm)
    - Mayúsculas forzadas en todos los campos
    - Validación HTML5 (required, pattern, etc.)
+   - Se permite la primera salida de un chassis sin movimientos; si tiene historial, su último movimiento debe ser un ingreso en el recinto actual
+   - El mismo criterio se aplica a cada genset incluido, consultando su historial en ambas posiciones de movimiento
+   - La revisión del genset solo es obligatoria cuando el despacho incluye motor
+   - Las revisiones de chassis y genset están debajo de las llantas en el modal de información adicional
 
 4. **Servidor recibe POST /salidas**
    - `StoreMovimientoSalidaRequest` valida todos los campos
-   - Si hay error: retorna 422 con mensajes
+   - Si hay error: redirige al formulario con los mensajes
    - Si es válido: continúa
 
 5. **Generación de Boleta**
    - `GuardarMovimientoSalidaService->guardar()` inicia transacción
+   - Comprueba que el chassis existe, no está en taller y no tiene movimientos o su último movimiento es un ingreso al recinto actual
+   - Aplica la misma comprobación a cada genset activo y rechaza gensets duplicados
+   - Si no cumple, rechaza la salida antes de generar la boleta
    - Llama a `TicketNumberService->generateTicketNumber()`
    - Obtiene boleta en formato `AAAA-CCCCCCC` (ej: `2026-0000001`)
 
@@ -214,10 +221,8 @@ La implementación de Phase 2 ha sido completada exitosamente. El sistema está 
    - Si falla: rollback, error a cliente
 
 8. **Respuesta al Cliente**
-   - Éxito: JSON con `status: 'success'`, `boleta`, `mov_id`
-   - JavaScript muestra boleta en campo readonly
-   - Muestra alert de confirmación
-   - Redirige a `/salidas` (listado)
+   - Éxito: redirige a `/salidas` con un mensaje que incluye la boleta
+   - Error: redirige al formulario con el mensaje correspondiente
 
 ---
 

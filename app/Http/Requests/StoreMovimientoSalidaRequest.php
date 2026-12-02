@@ -72,7 +72,7 @@ class StoreMovimientoSalidaRequest extends FormRequest
             'mov_conductor' => 'required|string|max:255',
 
             // Chassis
-            'mov_chassis' => 'required|string|max:255',
+            'mov_chassis' => 'required|integer',
             'mov_chass_placa' => 'nullable|string|max:8',
             'mov_pv_chassis' => 'nullable|string|max:255',
             'mov_fecha_pv_chassis' => 'nullable|date',
@@ -83,14 +83,14 @@ class StoreMovimientoSalidaRequest extends FormRequest
             'mov_digitador' => 'nullable|integer|exists:users,id',
 
             // Genset 1 (obligatorio salvo despacho sin motor)
-            'gen_numero_1' => $reqMotor1 . '|string|max:255',
+            'gen_numero_1' => $reqMotor1 . '|integer',
             'gen_pv' => $reqMotor1 . '|string|max:255',
             'gen_fecha_pv' => $reqMotor1 . '|date',
             'gen_horometro_salida' => $reqMotor1 . '|numeric|min:0',
             'gen_horometro_ingreso' => $reqMotor1 . '|numeric|min:0',
 
             // Genset 2 (obligatorio solo si se agregó segundo genset)
-            'gen_numero_2' => $reqMotor2 . '|string|max:255',
+            'gen_numero_2' => $reqMotor2 . '|integer',
             'gen_pv_2' => $reqMotor2 . '|string|max:255',
             'gen_fecha_pv_2' => $reqMotor2 . '|date',
             'gen_horometro_salida_2' => $reqMotor2 . '|numeric|min:0',
@@ -164,11 +164,11 @@ class StoreMovimientoSalidaRequest extends FormRequest
             'mov_ch_estructura_general' => 'nullable|in:bueno,malo',
 
             // Inspecciones Genset
-            'mov_gs_puertas' => 'nullable|in:bueno,malo',
-            'mov_gs_tapon' => 'nullable|in:bueno,malo',
-            'mov_gs_argolla' => 'nullable|in:bueno,malo',
-            'mov_gs_blindajes' => 'nullable|in:bueno,malo',
-            'mov_gs_estructura_general' => 'nullable|in:bueno,malo',
+            'mov_gs_puertas' => $reqMotor1 . '|in:bueno,malo',
+            'mov_gs_tapon' => $reqMotor1 . '|in:bueno,malo',
+            'mov_gs_argolla' => $reqMotor1 . '|in:bueno,malo',
+            'mov_gs_blindajes' => $reqMotor1 . '|in:bueno,malo',
+            'mov_gs_estructura_general' => $reqMotor1 . '|in:bueno,malo',
         ];
     }
 

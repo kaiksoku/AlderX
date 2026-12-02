@@ -3,10 +3,13 @@
 namespace App\Services;
 
 use App\Models\Movimiento;
+use App\Models\Chassis;
+use App\Models\Genset;
 use App\Services\TicketNumberService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Exception;
 
 /**
@@ -27,6 +30,53 @@ class GuardarMovimientoSalidaService
         $this->ticketService = $ticketService;
     }
 
+    public function obtenerEstadoIngreso($chassisId, $recinto, bool $bloquear = false): array
+    {
+        $query = DB::table('movimientos')
+            ->where('mov_chassis', $chassisId)
+            ->orderBy('mov_id', 'desc');
+
+        if ($bloquear) {
+            $query->lockForUpdate();
+        }
+
+        return $this->evaluarUltimoMovimiento($query->first(), 'chassis', $recinto);
+    }
+
+    public function obtenerEstadoIngresoGenset($gensetId, $recinto, bool $bloquear = false): array
+    {
+        $query = DB::table('movimientos')
+            ->where(function ($query) use ($gensetId) {
+                $query->where('mov_genset_1', $gensetId)
+                    ->orWhere('mov_genset_2', $gensetId);
+            })
+            ->orderBy('mov_id', 'desc');
+
+        if ($bloquear) {
+            $query->lockForUpdate();
+        }
+
+        return $this->evaluarUltimoMovimiento($query->first(), 'genset', $recinto);
+    }
+
+    private function evaluarUltimoMovimiento(?object $ultimoMovimiento, string $equipo, $recinto): array
+    {
+
+        if (!$ultimoMovimiento) {
+            return ['status' => 'sin_movimientos', 'mensaje' => "El {$equipo} no tiene historial de movimientos"];
+        }
+
+        if ($ultimoMovimiento->mov_tipomovimiento !== 'ingreso') {
+            return ['status' => 'no_es_ingreso', 'mensaje' => "El {$equipo} no ha ingresado al recinto. El último movimiento registrado no es un ingreso."];
+        }
+
+        if ($ultimoMovimiento->mov_recinto != $recinto) {
+            return ['status' => 'ingreso_otro_recinto', 'mensaje' => "El último ingreso del {$equipo} fue en otro recinto, no en el actual."];
+        }
+
+        return ['status' => 'valido', 'movimiento' => $ultimoMovimiento];
+    }
+
     /**
      * Guarda un movimiento de salida
      * 
@@ -38,6 +88,61 @@ class GuardarMovimientoSalidaService
     {
         try {
             return DB::transaction(function () use ($datos) {
+                $chassis = Chassis::whereKey($datos['mov_chassis'])->lockForUpdate()->first();
+
+                if (!$chassis) {
+                    throw ValidationException::withMessages(['mov_chassis' => 'El chassis no existe en el sistema']);
+                }
+
+                if ($chassis->chass_estado === 'Taller') {
+                    throw ValidationException::withMessages(['mov_chassis' => 'El chassis está en taller']);
+                }
+
+                $estado = $this->obtenerEstadoIngreso($chassis->chass_id, auth()->user()->recinto, true);
+
+                if (!in_array($estado['status'], ['valido', 'sin_movimientos'], true)) {
+                    throw ValidationException::withMessages(['mov_chassis' => $estado['mensaje']]);
+                }
+
+                $conMotor = !($datos['sin_motor'] ?? false);
+                $conSegundoMotor = $conMotor && ($datos['toggle_genset_2'] ?? false);
+                $gensets = $conMotor ? ['gen_numero_1' => (int) $datos['gen_numero_1']] : [];
+                if ($conSegundoMotor) {
+                    $gensets['gen_numero_2'] = (int) $datos['gen_numero_2'];
+                    if ($gensets['gen_numero_1'] === $gensets['gen_numero_2']) {
+                        throw ValidationException::withMessages(['gen_numero_2' => 'Los gensets deben ser diferentes']);
+                    }
+                }
+
+                $ids = array_values($gensets);
+                sort($ids, SORT_NUMERIC);
+                $equipos = [];
+                foreach ($ids as $id) {
+                    $equipos[$id] = Genset::whereKey($id)->lockForUpdate()->first();
+                }
+
+                foreach ($gensets as $campo => $id) {
+                    $genset = $equipos[$id];
+                    if (!$genset) {
+                        throw ValidationException::withMessages([$campo => 'El genset no existe en el sistema']);
+                    }
+                    if (strtolower($genset->gen_estado) === 'taller') {
+                        throw ValidationException::withMessages([$campo => 'El genset está en taller']);
+                    }
+
+                    $estadoGenset = $this->obtenerEstadoIngresoGenset($id, auth()->user()->recinto, true);
+                    if (!in_array($estadoGenset['status'], ['valido', 'sin_movimientos'], true)) {
+                        throw ValidationException::withMessages([$campo => $estadoGenset['mensaje']]);
+                    }
+                }
+
+                if (!$conMotor) {
+                    unset($datos['gen_numero_1']);
+                }
+                if (!$conSegundoMotor) {
+                    unset($datos['gen_numero_2']);
+                }
+
                 // 1. Generar boleta segura
                 $boleta = $this->ticketService->generateTicketNumber();
                 
@@ -61,6 +166,8 @@ class GuardarMovimientoSalidaService
                     'mensaje' => "Movimiento de salida registrado exitosamente. Boleta: {$boleta}",
                 ];
             });
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Exception $e) {
             Log::error('Error al guardar movimiento de salida', [
                 'error' => $e->getMessage(),
