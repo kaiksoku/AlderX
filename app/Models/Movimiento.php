@@ -144,13 +144,14 @@ class Movimiento extends Model
     ];
 
     // Movimientos de un equipo: genset, chassis, contenedor o cabezal (por placa)
-    public function scopeDeEquipo($query, string $busqueda)
+    public function scopeDeEquipo($query, string $busqueda, ?string $desde = null, ?string $hasta = null)
     {
         $busqueda = strtoupper(trim($busqueda));
         $placaSinGuion = str_replace('-', '', $busqueda);
 
         return $query
             ->with(['recinto', 'condicionista', 'digitador', 'chassis', 'genset1', 'genset2'])
+            ->when($desde && $hasta, fn($q) => $q->whereBetween('mov_fecha', [$desde, $hasta]))
             ->where(function ($q) use ($busqueda, $placaSinGuion) {
                 $q->where('mov_contenedor', $busqueda)
                     ->orWhereRaw("REPLACE(mov_placacabezal, '-', '') = ?", [$placaSinGuion])

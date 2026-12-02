@@ -7,7 +7,7 @@ use App\Support\ConsultaColumnas;
 
 class ConsultaExport extends MovimientosExport
 {
-    public function __construct(private string $busqueda)
+    public function __construct(private string $busqueda, private ?string $desde = null, private ?string $hasta = null)
     {
     }
 
@@ -18,7 +18,7 @@ class ConsultaExport extends MovimientosExport
 
     public function query()
     {
-        return Movimiento::deEquipo($this->busqueda);
+        return Movimiento::deEquipo($this->busqueda, $this->desde, $this->hasta);
     }
 
     public function title(): string

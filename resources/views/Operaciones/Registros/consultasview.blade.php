@@ -66,6 +66,10 @@
                 <div class="ms-auto d-flex align-items-center">
                     <div class="input-group-wrapper d-flex align-items-center">
                     <form action="{{ route('consultas') }}" method="GET" class="input-group flex-nowrap" id="search-form" style="max-width: none; width: auto;">
+                            <div class="input-group-prepend"><span class="input-group-text">Desde</span></div>
+                            <input type="date" name="desde" class="form-control" value="{{ $desde }}" required style="min-width: 150px;" />
+                            <div class="input-group-prepend"><span class="input-group-text">Hasta</span></div>
+                            <input type="date" name="hasta" class="form-control" value="{{ $hasta }}" required style="min-width: 150px;" />
                             <input type="search" id="form1" name="buscar" class="form-control" value="{{ $buscar }}" maxlength="50" autofocus autocomplete="off" placeholder="Genset, chassis, contenedor o placa de cabezal" style="min-width: 340px;" />
                             <div class="input-group-append">
                                 <button type="submit" class="btn btn-primary">
@@ -76,7 +80,7 @@
 
                         {{-- Siempre visible; se habilita cuando la búsqueda tiene resultados --}}
                         @if($buscar !== '' && $movimientos->isNotEmpty())
-                            <a href="{{ route('consultas.exportar', ['buscar' => $buscar]) }}" class="btn btn-success ml-2" style="white-space: nowrap;">
+                            <a href="{{ route('consultas.exportar', ['buscar' => $buscar, 'desde' => $desde, 'hasta' => $hasta]) }}" class="btn btn-success ml-2" style="white-space: nowrap;">
                                 <i class="fas fa-file-excel"></i> Exportar a Excel
                             </a>
                         @else
@@ -169,7 +173,7 @@
                                         @if($buscar === '')
                                             Ingrese un genset, chassis, contenedor o la placa de un cabezal para consultar su historial.
                                         @else
-                                            No se encontraron movimientos para "{{ $buscar }}".
+                                            No se encontraron movimientos para "{{ $buscar }}" entre {{ $desde }} y {{ $hasta }}.
                                         @endif
                                     </td>
                                 </tr>
