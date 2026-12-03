@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Movimiento;
 use App\Models\Recintos;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Storage;
 use Picqer\Barcode\BarcodeGeneratorPNG;
+use RuntimeException;
 
 class EirController extends Controller
 {
@@ -28,6 +30,15 @@ class EirController extends Controller
         $salida = $movimientos->firstWhere('mov_tipomovimiento', 'salida');
         $ingreso = $movimientos->firstWhere('mov_tipomovimiento', 'ingreso');
 
+        $firmaPiloto = null;
+        if ($salida && $salida->mov_firma_piloto) {
+            $firma = Storage::disk('local')->get($salida->mov_firma_piloto);
+            if (!is_string($firma)) {
+                throw new RuntimeException('No se pudo leer la firma del piloto para el EIR.');
+            }
+            $firmaPiloto = 'data:image/png;base64,' . base64_encode($firma);
+        }
+
         $codigoBarras = 'data:image/png;base64,' . base64_encode(
             (new BarcodeGeneratorPNG())->getBarcode($boleta, BarcodeGeneratorPNG::TYPE_CODE_128, 2, 60)
         );
@@ -36,6 +47,7 @@ class EirController extends Controller
                 'boleta' => $boleta,
                 'salida' => $salida,
                 'ingreso' => $ingreso,
+                'firmaPiloto' => $firmaPiloto,
                 'codigoBarras' => $codigoBarras,
                 'recintos' => Recintos::orderBy('reci_id')->get(),
                 'recintoActual' => optional($salida ?? $ingreso)->mov_recinto,

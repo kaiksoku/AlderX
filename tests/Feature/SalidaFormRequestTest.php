@@ -7,13 +7,19 @@ use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SalidaFormRequestTest extends TestCase
 {
+    private string $firmaTestDisk;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->firmaTestDisk = 'firmas-' . bin2hex(random_bytes(12));
+        Storage::set('local', Storage::fake($this->firmaTestDisk));
 
         config([
             'database.default' => 'salidas_test',
@@ -64,6 +70,99 @@ class SalidaFormRequestTest extends TestCase
         $user->id = 1;
         $user->recinto = 1;
         $this->actingAs($user)->withoutMiddleware();
+    }
+
+    protected function tearDown(): void
+    {
+        Storage::disk('local')->deleteDirectory('firmas-pilotos');
+        $directory = storage_path('framework/testing/disks/' . $this->firmaTestDisk);
+        if (is_dir($directory)) {
+            rmdir($directory);
+        }
+        parent::tearDown();
+    }
+
+    public function test_requiere_una_firma_png_no_vacia(): void
+    {
+        foreach ([null, 'data:image/png;base64,invalid', $this->firma(false)] as $firma) {
+            $datos = $this->datosSalida(1);
+            $datos['firma_piloto'] = $firma;
+            $this->from('/salidas')->post('/salidas', $datos)
+                ->assertSessionHasErrors(['firma_piloto']);
+        }
+
+        $this->assertSame(0, DB::table('movimientos')->count());
+        $this->assertSame([], Storage::disk('local')->allFiles('firmas-pilotos'));
+    }
+
+    public function test_guarda_firma_privada_asociada_a_la_salida(): void
+    {
+        $datos = $this->datosSalida(1);
+        $this->post('/salidas', $datos)->assertSessionHasNoErrors();
+
+        $ruta = DB::table('movimientos')->where('mov_tipomovimiento', 'salida')->value('mov_firma_piloto');
+        $this->assertNotEmpty($ruta);
+        $this->assertSame(base64_decode(substr($datos['firma_piloto'], strlen('data:image/png;base64,'))), Storage::disk('local')->get($ruta));
+    }
+
+    public function test_elimina_la_firma_si_falla_el_guardado_del_movimiento(): void
+    {
+        Movimiento::creating(function () {
+            throw new \RuntimeException('Error de prueba');
+        });
+
+        try {
+            $this->post('/salidas', $this->datosSalida(1))->assertSessionHas('error');
+            $this->assertSame(0, DB::table('movimientos')->count());
+            $this->assertSame(0, DB::table('boleta_counters')->count());
+            $this->assertSame([], Storage::disk('local')->allFiles('firmas-pilotos'));
+        } finally {
+            Movimiento::flushEventListeners();
+        }
+    }
+
+    public function test_eir_incluye_la_firma_guardada_de_la_salida(): void
+    {
+        Schema::create('recintos', function (Blueprint $table) {
+            $table->id('reci_id');
+            $table->string('reci_nombre');
+        });
+        DB::table('recintos')->insert(['reci_id' => 1, 'reci_nombre' => 'Recinto']);
+
+        $this->post('/salidas', $this->datosSalida(1))->assertSessionHasNoErrors();
+        $salida = Movimiento::where('mov_tipomovimiento', 'salida')->firstOrFail();
+        $firma = 'data:image/png;base64,' . base64_encode(Storage::disk('local')->get($salida->mov_firma_piloto));
+
+        $salida->load(['recinto', 'condicionista', 'digitador', 'chassis', 'genset1', 'genset2']);
+        $html = (string) $this->view('Operaciones.Registros.eir-lado', [
+            'm' => $salida,
+            'tipo' => 'SALIDA',
+            'boleta' => $salida->mov_boleta,
+            'firmaPiloto' => $firma,
+        ]);
+        $dom = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="UTF-8">' . $html);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        $xpath = new \DOMXPath($dom);
+        $this->assertSame(2, $xpath->query('//table[@class="firmas"]/tr/td')->length);
+        $this->assertSame(1, $xpath->query('//table[@class="firmas"]/tr/td[1]/div[@class="nombre" and text()="Conductor"]')->length);
+        $this->assertSame(1, $xpath->query('//table[@class="firmas"]/tr/td[1]/div[@class="linea" and text()="Piloto"]')->length);
+        $this->assertSame(1, $xpath->query('//table[@class="firmas"]/tr/td[2]/div/img[@alt="Firma del piloto"]')->length);
+        $this->assertSame(1, $xpath->query('//table[@class="firmas"]/tr/td[2]/div[@class="linea" and text()="Firma"]')->length);
+
+        $this->view('Operaciones.Registros.eir-lado', [
+            'm' => $salida,
+            'tipo' => 'INGRESO',
+            'boleta' => $salida->mov_boleta,
+            'firmaPiloto' => $firma,
+        ])->assertDontSee($firma);
+
+        $response = $this->get('/eir/' . $salida->mov_boleta)
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+        $this->assertSame(1, preg_match_all('/\/Type\s*\/Page\b/', $response->getContent()));
     }
 
     /**
@@ -450,6 +549,7 @@ class SalidaFormRequestTest extends TestCase
             'mov_placa_cabezal' => 'C-123ABC',
             'mov_contenido' => 'Carga',
             'mov_conductor' => 'Conductor',
+            'firma_piloto' => $this->firma(),
             'mov_chassis' => (string) $chassisId,
             'mov_condicionista' => '1',
         ];
@@ -461,5 +561,22 @@ class SalidaFormRequestTest extends TestCase
         }
 
         return $datos;
+    }
+
+    private function firma(bool $dibujada = true): string
+    {
+        $image = imagecreatetruecolor(900, 300);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, imagecolorallocatealpha($image, 255, 255, 255, 127));
+        if ($dibujada) {
+            imageline($image, 10, 10, 50, 50, imagecolorallocate($image, 0, 0, 0));
+        }
+        ob_start();
+        imagepng($image);
+        $png = ob_get_clean();
+        imagedestroy($image);
+
+        return 'data:image/png;base64,' . base64_encode($png);
     }
 }

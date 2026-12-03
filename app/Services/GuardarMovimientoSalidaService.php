@@ -9,8 +9,12 @@ use App\Services\TicketNumberService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Exception;
+use RuntimeException;
+use Throwable;
 
 /**
  * Servicio para guardar movimientos de salida
@@ -86,8 +90,10 @@ class GuardarMovimientoSalidaService
      */
     public function guardar(array $datos): array
     {
+        $rutaFirma = null;
+
         try {
-            return DB::transaction(function () use ($datos) {
+            return DB::transaction(function () use ($datos, &$rutaFirma) {
                 $chassis = Chassis::whereKey($datos['mov_chassis'])->lockForUpdate()->first();
 
                 if (!$chassis) {
@@ -148,6 +154,13 @@ class GuardarMovimientoSalidaService
                 
                 // 2. Preparar datos para guardado
                 $datosMovimiento = $this->prepararDatos($datos, $boleta);
+
+                $rutaFirma = 'firmas-pilotos/' . Str::uuid() . '.png';
+                $firma = base64_decode(substr($datos['firma_piloto'], strlen('data:image/png;base64,')), true);
+                if ($firma === false || !Storage::disk('local')->put($rutaFirma, $firma)) {
+                    throw new RuntimeException('No se pudo guardar la firma del piloto.');
+                }
+                $datosMovimiento['mov_firma_piloto'] = $rutaFirma;
                 
                 // 3. Guardar movimiento con todas las inspecciones incluidas
                 $movimiento = Movimiento::create($datosMovimiento);
@@ -166,15 +179,22 @@ class GuardarMovimientoSalidaService
                     'mensaje' => "Movimiento de salida registrado exitosamente. Boleta: {$boleta}",
                 ];
             });
-        } catch (ValidationException $e) {
-            throw $e;
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
+            if ($rutaFirma !== null && Storage::disk('local')->exists($rutaFirma)
+                && !Storage::disk('local')->delete($rutaFirma)) {
+                Log::error('No se pudo eliminar la firma tras fallar el guardado', ['ruta' => $rutaFirma]);
+            }
+
+            if ($e instanceof ValidationException) {
+                throw $e;
+            }
+
             Log::error('Error al guardar movimiento de salida', [
                 'error' => $e->getMessage(),
                 'user_id' => auth()->id(),
             ]);
 
-            throw new Exception("Error al guardar movimiento: " . $e->getMessage());
+            throw new Exception("Error al guardar movimiento: " . $e->getMessage(), 0, $e);
         }
     }
 

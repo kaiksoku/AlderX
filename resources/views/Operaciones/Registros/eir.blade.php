@@ -59,7 +59,9 @@
 
         .obs { border: 0.5px solid #000; height: 44px; padding: 3px 4px; font-size: 8pt; overflow: hidden; margin-top: -0.5px; }
 
-        table.firmas td { text-align: center; padding-top: 22px; font-size: 6.5pt; width: 33%; }
+        table.firmas td { text-align: center; vertical-align: bottom; font-size: 6.5pt; width: 50%; }
+        table.firmas td .espacio-firma { height: 31px; }
+        table.firmas td .espacio-firma img { max-height: 30px; max-width: 90%; }
         table.firmas td .linea { border-top: 0.5px solid #000; margin: 0 8px; padding-top: 2px; }
         table.firmas td .nombre { font-size: 7pt; height: 10px; }
     </style>

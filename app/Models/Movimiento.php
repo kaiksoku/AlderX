@@ -50,6 +50,7 @@ class Movimiento extends Model
         'mov_contenido',
         'mov_cliente',
         'mov_conductor',
+        'mov_firma_piloto',
 
         // Chassis
         'mov_chassis',

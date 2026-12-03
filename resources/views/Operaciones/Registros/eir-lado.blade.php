@@ -124,16 +124,16 @@
 <table class="firmas">
     <tr>
         <td>
-            <div class="nombre">{{ $m ? optional($m->condicionista)->name : '' }}</div>
-            <div class="linea">Condicionista</div>
-        </td>
-        <td>
             <div class="nombre">{{ $d('mov_conductor') }}</div>
             <div class="linea">Piloto</div>
         </td>
         <td>
-            <div class="nombre">{{ $m ? optional($m->digitador)->name : '' }}</div>
-            <div class="linea">Digitador</div>
+            <div class="espacio-firma">
+                @if($tipo === 'SALIDA' && $firmaPiloto)
+                    <img src="{{ $firmaPiloto }}" alt="Firma del piloto">
+                @endif
+            </div>
+            <div class="linea">Firma</div>
         </td>
     </tr>
 </table>

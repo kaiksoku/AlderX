@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Chassis;
+use App\Rules\FirmaPiloto;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreMovimientoSalidaRequest extends FormRequest
@@ -89,6 +90,7 @@ class StoreMovimientoSalidaRequest extends FormRequest
             'mov_cliente' => 'nullable|string|max:255',
             'mov_destino' => 'nullable|string|max:255',
             'mov_conductor' => 'required|string|max:255',
+            'firma_piloto' => ['bail', 'required', new FirmaPiloto()],
 
             // Chassis
             'mov_chassis' => 'required|integer',
@@ -203,6 +205,7 @@ class StoreMovimientoSalidaRequest extends FormRequest
             'mov_placa_cabezal.regex' => 'El formato de placa debe ser C-123ABC',
             'mov_contenido.required' => 'El contenido del contenedor es requerido',
             'mov_conductor.required' => 'El conductor es requerido',
+            'firma_piloto.required' => 'La firma del piloto es requerida',
             'mov_chassis.required' => 'El chassis es requerido',
             'mov_condicionista.required' => 'Debe seleccionar un condicionista',
             'gen_numero_1.required' => 'Debe ingresar un Genset válido o marcar "Despacho sin motor"',

@@ -15,6 +15,20 @@
     input[type="radio"][value="bueno"] {
         accent-color: #28a745;
     }
+    #firmaCanvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #fff;
+        border: 1px solid #bbb;
+        touch-action: none;
+    }
+    #firmaVistaPrevia {
+        max-width: 180px;
+        max-height: 60px;
+        border: 1px solid #ddd;
+        background: #fff;
+    }
 </style>
 
 {{-- ================= ALERTAS DE MENSAJES ================= --}}
@@ -231,16 +245,45 @@
                         </select>
                         <label>Digitador</label><input class="form-control" type="hidden" name="mov_digitador" value="{{ auth()->user()->id }}" readonly><input class="form-control" value="{{ auth()->user()->name ?? '' }}" readonly disabled>
                         <label>Movimiento</label><input value="Salida" class="form-control" name="mov_movimiento" readonly />
-                        <div class="d-flex justify-content-center mt-3">
+                        <div class="d-flex flex-wrap justify-content-center mt-3">
                                     <button type="button" 
-                                        class="info-adicional-btn"
+                                        class="info-adicional-btn m-1"
                                         data-toggle="modal" 
                                         data-target="#llantasModal">
                                         Información Adicional <i class="fas fa-plus"></i>
                                     </button>
-
+                                    <button type="button" class="info-adicional-btn m-1" data-toggle="modal" data-target="#firmaModal">
+                                        Agregar firma <i class="fas fa-pen"></i>
+                                    </button>
+                        </div>
+                        <div class="text-center mt-2">
+                            <input type="hidden" name="firma_piloto" id="firmaPiloto" value="{{ old('firma_piloto') }}">
+                            <img id="firmaVistaPrevia" alt="Firma del piloto" hidden>
+                            <div id="firmaError" class="text-danger" role="alert"></div>
                         </div>
                     </div>
+<!-- Modal firma del piloto -->
+<div class="modal fade" id="firmaModal" tabindex="-1" role="dialog" aria-labelledby="firmaModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="firmaModalLabel">Firma del piloto</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Dibuje la firma en el espacio blanco.</p>
+                <canvas id="firmaCanvas" width="900" height="300" aria-label="Espacio para la firma del piloto"></canvas>
+                <div id="firmaModalError" class="text-danger mt-2" role="alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="firmaReiniciar">Reiniciar</button>
+                <button type="button" class="btn btn-success" id="firmaAceptar">Aceptar</button>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- Modal Inspecciones extras -->
 <div class="modal fade" id="llantasModal" tabindex="-1" role="dialog" aria-labelledby="llantasModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
@@ -673,6 +716,7 @@
     </form>
 
 <script src="{{ asset('archivos/despacho/formdespacho.js') }}" defer></script>
+<script src="{{ asset('archivos/despacho/firma-salida.js') }}" defer></script>
 <style>
 input, textarea {
     text-transform: uppercase !important;
