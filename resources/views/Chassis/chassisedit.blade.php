@@ -146,17 +146,25 @@
 
 </div>
 
-<div class="row mb-8">
-    <div class="col-md-8">
-        <label for="chass_estructura" class="form-label">Especificación de Estructura</label>
-        <input
-            type="text"
-            class="form-control"
-            name="chass_estructura"
-            id="chass_estructura"
-            value="{{ old('chass_estructura', $chassis->chass_estructura) }}"
-            required
-        >
+<div class="row mb-3">
+    <div class="col-md-6">
+        <label for="chass_tipo" class="form-label">Tipo</label>
+        <select class="form-control" name="chass_tipo" id="chass_tipo">
+            <option value="">Sin especificar</option>
+            @foreach(['Ganzo', 'Plano', 'Buchaca'] as $opcion)
+                <option value="{{ $opcion }}" {{ old('chass_tipo', $chassis->chass_tipo) == $opcion ? 'selected' : '' }}>{{ $opcion }}</option>
+            @endforeach
+        </select>
+    </div>
+
+    <div class="col-md-6">
+        <label for="chass_categoria" class="form-label">Categoría</label>
+        <select class="form-control" name="chass_categoria" id="chass_categoria">
+            <option value="">Sin especificar</option>
+            @foreach(['Madre', 'Normal', 'Extensible'] as $opcion)
+                <option value="{{ $opcion }}" {{ old('chass_categoria', $chassis->chass_categoria) == $opcion ? 'selected' : '' }}>{{ $opcion }}</option>
+            @endforeach
+        </select>
     </div>
 </div>
 

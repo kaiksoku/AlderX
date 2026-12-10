@@ -3,19 +3,60 @@
 @section('content')
 
 <style>
-    /* Fila de filtros tipo Excel */
-    tr.filtros th {
-        padding: 1px 1px;
+    .filtro-btn {
+        padding: 0 5px;
+        margin-left: 4px;
+        font-size: 10px;
+        line-height: 16px;
     }
 
-    tr.filtros .filtro {
-        height: 18px;
-        padding: 0 4px;
-        font-size: 10.5px;
-        line-height: 1.1;
-        border-radius: 3px;
+    .filtro-menu {
+        position: fixed;
+        z-index: 1050;
+        width: 220px;
+        padding: 8px;
+        background: #fff;
+        color: #212529;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+        font-weight: normal;
+        white-space: normal;
+    }
+
+    .filtro-menu[hidden] {
+        display: none;
+    }
+
+    .filtro-lista {
+        max-height: 220px;
+        margin: 6px 0;
+        overflow-y: auto;
+        border: 1px solid #e9ecef;
+        padding: 4px 6px;
+    }
+
+    .filtro-lista label {
+        display: block;
+        margin: 0;
+        font-size: 12px;
+        cursor: pointer;
     }
 </style>
+
+@php
+    $columnas = [
+        'chass_numero' => 'Chassis',
+        'chass_placa' => 'Placa',
+        'chass_ejes' => 'Ejes',
+        'chass_medida' => 'Medida',
+        'chass_tipo' => 'Tipo',
+        'chass_categoria' => 'Categoría',
+        'chass_estado' => 'Estado',
+    ];
+    $conVacios = ['chass_tipo', 'chass_categoria'];
+    $hayFiltros = collect(array_keys($columnas))->contains(fn($c) => filled(request($c)));
+@endphp
 
 
     <title>Solicitudes</title>
@@ -59,9 +100,21 @@
     <div class="d-flex align-items-center justify-content-between w-100">
         <h3 class="card-title mb-0">Inventario de Chassis</h3>
 
-        <a href="{{ route('chassis.create') }}" class="btn btn-primary btn-sm">
-            <i class="fas fa-plus"></i> &nbsp &nbspREGISTRAR CHASSIS  &nbsp
-        </a>
+        <div>
+            @if($hayFiltros)
+                <a href="{{ route('chassis') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-filter"></i> Limpiar filtros
+                </a>
+            @endif
+
+            <a href="{{ route('chassis.exportar', request()->except('page')) }}" class="btn btn-success btn-sm">
+                <i class="fas fa-file-excel"></i> Exportar a Excel
+            </a>
+
+            <a href="{{ route('chassis.create') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> &nbsp &nbspREGISTRAR CHASSIS  &nbsp
+            </a>
+        </div>
     </div>
 </div>
 
@@ -102,40 +155,62 @@
                         }
                     </style>
 
+                    {{-- Los filtros de cada columna se envían con este formulario --}}
+                    <form id="form-filtros" method="GET" action="{{ route('chassis') }}"></form>
+
                     {{-- TABLA --}}
                     <table class="table table-striped tabla-ajustada" cellspacing="0">
                         <thead class="table-dark">
                             <tr>
-                <th>Chassis</th>
-                <th>Placa</th>
-                <th>Ejes</th>
-                <th>Medida</th>
-                <th>Estructura</th>
-                <th>Estado</th>
-                <th>Opciones</th>
-                
-            </tr>
+                                @foreach($columnas as $columna => $titulo)
+                                    @php
+                                        $seleccion = array_map('strval', (array) request($columna, []));
+                                    @endphp
+                                    <th>
+                                        {{ $titulo }}
+                                        <button type="button"
+                                                class="btn filtro-btn {{ $seleccion ? 'btn-warning' : 'btn-secondary' }}"
+                                                title="Filtrar {{ $titulo }}">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+
+                                        <div class="filtro-menu" hidden>
+                                            <input type="text" class="form-control form-control-sm filtro-buscar" placeholder="Buscar...">
+
+                                            <div class="filtro-lista">
+                                                <label><input type="checkbox" class="filtro-todos"> <strong>(Seleccionar todo)</strong></label>
+
+                                                @if(in_array($columna, $conVacios))
+                                                    <label>
+                                                        <input type="checkbox" form="form-filtros" name="{{ $columna }}[]"
+                                                               value="{{ \App\Models\Chassis::VACIO }}"
+                                                               {{ in_array(\App\Models\Chassis::VACIO, $seleccion, true) ? 'checked' : '' }}>
+                                                        (Vacías)
+                                                    </label>
+                                                @endif
+
+                                                @foreach($opciones[$columna] as $valor)
+                                                    <label>
+                                                        <input type="checkbox" form="form-filtros" name="{{ $columna }}[]"
+                                                               value="{{ $valor }}"
+                                                               {{ in_array((string) $valor, $seleccion, true) ? 'checked' : '' }}>
+                                                        {{ $valor }}
+                                                    </label>
+                                                @endforeach
+                                            </div>
+
+                                            <div class="d-flex justify-content-between">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary filtro-limpiar">Limpiar</button>
+                                                <button type="submit" form="form-filtros" class="btn btn-sm btn-primary">Aplicar</button>
+                                            </div>
+                                        </div>
+                                    </th>
+                                @endforeach
+                                <th>Opciones</th>
                             </tr>
                         </thead>
 
                          <tbody>
-
-    {{-- FILTROS --}}
-    <form method="GET" action="{{ route('chassis') }}">
-<tr class="filtros">
-    <th><input name="chass_numero" class="form-control filtro" value="{{ request('chass_numero') }}"></th>
-    <th><input name="chass_placa" class="form-control filtro" value="{{ request('chass_placa') }}"></th>
-    <th><input name="chass_ejes" class="form-control filtro" value="{{ request('chass_ejes') }}"></th>
-    <th><input name="chass_medida" class="form-control filtro" value="{{ request('chass_medida') }}"></th>
-    <th><input name="chass_estructura" class="form-control filtro" value="{{ request('chass_estructura') }}"></th>
-    <th><input name="chass_estado" class="form-control filtro" value="{{ request('chass_estado') }}"></th>
-    <th class="text-center align-middle">
-    <button type="submit" style="display:none;"></button>
-
-</th>
-
-</tr>
-</form>
 
     {{-- DATOS --}}
     @foreach($chassis as $item)
@@ -144,7 +219,8 @@
             <td>{{ $item->chass_placa ?? '—' }}</td>
             <td>{{ $item->chass_ejes }}</td>
             <td>{{ $item->chass_medida }}</td>
-            <td>{{ $item->chass_estructura ?: '—' }}</td>
+            <td>{{ $item->chass_tipo ?: '—' }}</td>
+            <td>{{ $item->chass_categoria ?: '—' }}</td>
             <td>{{ $item->chass_estado }}</td>
 
             <td style="display: flex; align-items: center;">
@@ -193,6 +269,62 @@
                     </div>
             {{-- JS --}}
             <script src="{{ asset('archivos/tables/table.js') }}"></script>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const menus = document.querySelectorAll('.filtro-menu');
+
+                    function cerrarMenus() {
+                        menus.forEach(m => m.hidden = true);
+                    }
+
+                    document.querySelectorAll('.filtro-btn').forEach(boton => {
+                        const menu = boton.parentElement.querySelector('.filtro-menu');
+
+                        boton.addEventListener('click', function (e) {
+                            e.stopPropagation();
+                            const abierto = !menu.hidden;
+                            cerrarMenus();
+                            if (abierto) return;
+
+                            // Posición fija bajo el botón para que no la recorte el scroll de la tabla
+                            const caja = boton.getBoundingClientRect();
+                            menu.style.top = caja.bottom + 4 + 'px';
+                            menu.style.left = Math.min(caja.left, window.innerWidth - 240) + 'px';
+                            menu.hidden = false;
+                            menu.querySelector('.filtro-buscar').focus();
+                        });
+
+                        menu.addEventListener('click', e => e.stopPropagation());
+
+                        const opciones = () => Array.from(menu.querySelectorAll('input[name$="[]"]'));
+
+                        menu.querySelector('.filtro-buscar').addEventListener('input', function () {
+                            const texto = this.value.toLowerCase();
+                            opciones().forEach(op => {
+                                op.closest('label').style.display =
+                                    op.closest('label').textContent.toLowerCase().includes(texto) ? '' : 'none';
+                            });
+                        });
+
+                        menu.querySelector('.filtro-todos').addEventListener('change', function () {
+                            opciones().forEach(op => {
+                                if (op.closest('label').style.display !== 'none') op.checked = this.checked;
+                            });
+                        });
+
+                        menu.querySelector('.filtro-limpiar').addEventListener('click', function () {
+                            opciones().forEach(op => op.checked = false);
+                            document.getElementById('form-filtros').submit();
+                        });
+                    });
+
+                    document.addEventListener('click', cerrarMenus);
+                    window.addEventListener('resize', cerrarMenus);
+                    document.getElementById('form-filtros').closest('.table-responsive')
+                        .addEventListener('scroll', cerrarMenus);
+                });
+            </script>
 
         </div>
     </div>

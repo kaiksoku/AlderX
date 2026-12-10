@@ -46,10 +46,14 @@ class ValidacionChassis extends FormRequest
                 'in:20,40'
             ],
 
-            'chass_estructura' => [
+            'chass_tipo' => [
                 'nullable',
-                'string',
-                'max:255'
+                'in:Ganzo,Plano,Buchaca'
+            ],
+
+            'chass_categoria' => [
+                'nullable',
+                'in:Madre,Normal,Extensible'
             ],
 
             'chass_estado' => [
@@ -75,6 +79,8 @@ class ValidacionChassis extends FormRequest
 
             'chass_ejes.in' => 'Los ejes solo pueden ser 2 o 3.',
             'chass_medida.in' => 'La medida solo puede ser 20 o 40.',
+            'chass_tipo.in' => 'El tipo solo puede ser Ganzo, Plano o Buchaca.',
+            'chass_categoria.in' => 'La categoría solo puede ser Madre, Normal o Extensible.',
             'chass_estado.in' => 'El estado solo puede ser Disponible o Taller.',
         ];
     }

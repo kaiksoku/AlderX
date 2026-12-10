@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ChassisExport;
 use App\Models\Chassis;
 use App\Http\Requests\ValidacionChassis;
 
@@ -13,39 +15,41 @@ class ChassisController extends Controller
         $this->middleware('auth');
     }
 
-        public function show(Request $request)
+public function show(Request $request)
 {
-    $query = Chassis::query();
+    $chassis = Chassis::query()
+        ->filtrar($this->filtros($request))
+        ->orderBy('chass_numero')
+        ->paginate(50)
+        ->withQueryString();
 
-    if ($request->filled('chass_numero')) {
-    $query->where('chass_numero', 'like', $request->chass_numero . '%');
+    // Valores disponibles en cada columna para los filtros del encabezado
+    $opciones = [];
+    foreach (Chassis::FILTRABLES as $columna) {
+        $opciones[$columna] = Chassis::query()
+            ->whereNotNull($columna)
+            ->distinct()
+            ->orderBy($columna)
+            ->pluck($columna);
+    }
+
+    return view('chassis.chassisview', compact('chassis', 'opciones'));
 }
 
-if ($request->filled('chass_placa')) {
-    $query->where('chass_placa', 'like', $request->chass_placa . '%');
+public function exportar(Request $request)
+{
+    return Excel::download(
+        new ChassisExport($this->filtros($request)),
+        'chassis_' . now()->format('Y-m-d') . '.xlsx'
+    );
 }
 
-if ($request->filled('chass_ejes')) {
-    $query->where('chass_ejes', $request->chass_ejes);
-}
-
-if ($request->filled('chass_medida')) {
-    $query->where('chass_medida', $request->chass_medida);
-}
-
-if ($request->filled('chass_estructura')) {
-    $query->where('chass_estructura', 'like', $request->chass_estructura . '%');
-}
-
-if ($request->filled('chass_estado')) {
-    $query->where('chass_estado', 'like', $request->chass_estado . '%');
-}
-
-
-    $chassis = $query->orderBy('chass_numero')->paginate(50
-    )->withQueryString();
-
-    return view('chassis.chassisview', compact('chassis'));
+// Filtros recibidos como columna[]=valor; se ignora cualquier otra clave
+private function filtros(Request $request): array
+{
+    return collect(Chassis::FILTRABLES)
+        ->mapWithKeys(fn($columna) => [$columna => (array) $request->input($columna, [])])
+        ->all();
 }
 
 

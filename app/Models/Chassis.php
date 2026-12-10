@@ -3,11 +3,26 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Chassis extends Model
 {
     use HasFactory;
+
+    // Columnas filtrables desde el listado y usadas por la exportación a Excel
+    public const FILTRABLES = [
+        'chass_numero',
+        'chass_placa',
+        'chass_ejes',
+        'chass_medida',
+        'chass_tipo',
+        'chass_categoria',
+        'chass_estado',
+    ];
+
+    // Valor que representa los registros sin dato (NULL) en los filtros
+    public const VACIO = '__vacio__';
 
     // Nombre de la tabla
     protected $table = 'chassis';
@@ -27,7 +42,8 @@ class Chassis extends Model
         'chass_placa',
         'chass_ejes',
         'chass_medida',
-        'chass_estructura',
+        'chass_tipo',
+        'chass_categoria',
         'chass_estado',
     ];
 
@@ -36,6 +52,42 @@ class Chassis extends Model
         'chass_ejes'    => 'integer',
         'chass_medida'  => 'integer',
     ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | Filtros
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Aplica filtros tipo Excel: por cada columna, los valores seleccionados.
+     *
+     * @param array<string, mixed> $filtros columna => lista de valores
+     */
+    public function scopeFiltrar(Builder $query, array $filtros): Builder
+    {
+        foreach (self::FILTRABLES as $columna) {
+            $valores = array_filter((array) ($filtros[$columna] ?? []), fn($v) => $v !== null && $v !== '');
+
+            if (!$valores) {
+                continue;
+            }
+
+            $incluyeVacio = in_array(self::VACIO, $valores, true);
+            $valores = array_values(array_diff($valores, [self::VACIO]));
+
+            $query->where(function (Builder $q) use ($columna, $valores, $incluyeVacio) {
+                if ($valores) {
+                    $q->whereIn($columna, $valores);
+                }
+                if ($incluyeVacio) {
+                    $q->orWhereNull($columna);
+                }
+            });
+        }
+
+        return $query;
+    }
 
     /*
     |--------------------------------------------------------------------------

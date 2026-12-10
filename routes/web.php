@@ -51,6 +51,7 @@ Route::get('home', [HomeController::class, 'index'])->middleware(['auth', 'can:V
 
 // Módulo Chassis 
 Route::get('chassis', [ChassisController::class, 'show'])->middleware(['auth', 'can:Ver Chassis'])->name('chassis');
+Route::get('chassis/exportar', [ChassisController::class, 'exportar'])->middleware(['auth', 'can:Ver Chassis'])->name('chassis.exportar');
 Route::get('chassis/create', [ChassisController::class, 'create'])->middleware(['auth', 'can:Crear Chassis'])->name('chassis.create');
 Route::post('chassis/guardar', [ChassisController::class, 'store'])->middleware(['auth', 'can:Crear Chassis'])->name('chassis.guardar');
 Route::get('chassis/edit/{id}', [ChassisController::class, 'edit'])->middleware(['auth', 'can:Editar Chassis'])->name('chassis.editar');

@@ -23,8 +23,9 @@ return new class extends Migration
             $table->unsignedTinyInteger('chass_ejes');     // 2 o 3
             $table->unsignedTinyInteger('chass_medida');   // 20 o 40
 
-            // Descripción / estructura
-            $table->string('chass_estructura', 100)->nullable();
+            // Clasificación
+            $table->enum('chass_tipo', ['Ganzo', 'Plano', 'Buchaca'])->nullable();
+            $table->enum('chass_categoria', ['Madre', 'Normal', 'Extensible'])->nullable();
 
             // Estado operativo
             $table->enum('chass_estado', ['Disponible', 'Taller'])->default('Disponible');
