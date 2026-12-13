@@ -16,6 +16,7 @@ use App\Http\Controllers\EmpleadosController;
 use App\Http\Controllers\HistorialController;
 use App\Http\Controllers\ChassisController;
 use App\Http\Controllers\SalidasController;
+use App\Http\Controllers\EntradasController;
 use App\Http\Controllers\GensetController;
 use App\Http\Controllers\DepartamentosController;
 
@@ -67,6 +68,14 @@ Route::post('salidas', [SalidasController::class, 'store'])->middleware(['auth',
 Route::get('ajax/validar-chassis', [SalidasController::class, 'validarChassis'])->middleware(['auth', 'can:Crear Salidas'])->name('validarchassis');
 Route::get('ajax/validar-genset', [SalidasController::class, 'validarGenset'])->middleware(['auth', 'can:Crear Salidas'])->name('validargenset');
 Route::get('ajax/obtener-ultimo-ingreso-chassis', [SalidasController::class, 'obtenerUltimoIngresoChassis'])->middleware(['auth', 'can:Crear Salidas'])->name('obtener-ultimo-ingreso-chassis');
+
+
+// Módulo Entradas
+Route::get('entradas', [EntradasController::class, 'show'])->middleware(['auth', 'can:Crear Entradas'])->name('entradas');
+Route::post('entradas', [EntradasController::class, 'store'])->middleware(['auth', 'can:Crear Entradas'])->name('entradas.store');
+Route::get('ajax/entradas/buscar-salida', [EntradasController::class, 'buscarSalida'])->middleware(['auth', 'can:Crear Entradas'])->name('entradas.buscar-salida');
+Route::get('ajax/entradas/validar-genset', [EntradasController::class, 'validarGenset'])->middleware(['auth', 'can:Crear Entradas'])->name('entradas.validar-genset');
+
 
 //Modulo Historial de Registros
 Route::get('historial', [HistorialController::class, 'index'])->middleware(['auth', 'can:Ver Reportes'])->name('historial');

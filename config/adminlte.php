@@ -350,7 +350,7 @@ return [
         ['header' => 'OPERACIONES'],
         [
             'text' => 'Entradas',
-            'url' => 'admin/settings',
+            'url' => 'entradas',
             'icon' => 'fas fa-download',
             'can' => 'Crear Entradas',
         ],
