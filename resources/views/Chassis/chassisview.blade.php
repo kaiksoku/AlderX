@@ -100,14 +100,16 @@
     <div class="d-flex align-items-center justify-content-between w-100">
         <h3 class="card-title mb-0">Inventario de Chassis</h3>
 
-        <div>
+        <div class="d-flex align-items-center">
+            <small class="text-muted mr-3">{{ $chassis->total() }} chassis</small>
+
             @if($hayFiltros)
-                <a href="{{ route('chassis') }}" class="btn btn-outline-secondary btn-sm">
+                <a href="{{ route('chassis') }}" class="btn btn-outline-secondary btn-sm mr-2">
                     <i class="fas fa-filter"></i> Limpiar filtros
                 </a>
             @endif
 
-            <a href="{{ route('chassis.exportar', request()->except('page')) }}" class="btn btn-success btn-sm">
+            <a href="{{ route('chassis.exportar', request()->except('page')) }}" class="btn btn-success btn-sm mr-2">
                 <i class="fas fa-file-excel"></i> Exportar a Excel
             </a>
 
@@ -122,10 +124,24 @@
             {{-- BODY --}}
             <div class="card-body">
 
-                <div class="table-responsive">
+                <div class="table-responsive" id="tabla-scroll">
 
                     {{-- ESTILOS DE TABLA --}}
                     <style>
+                        /* Solo la tabla se desplaza (vertical y horizontal); la altura se ajusta por JS */
+                        #tabla-scroll {
+                            overflow: auto;
+                            max-height: 70vh;
+                        }
+
+                        #tabla-scroll thead th {
+                            position: sticky;
+                            top: 0;
+                            z-index: 3;
+                            background-color: #343a40;
+                            color: #fff;
+                        }
+
                         .tabla-ajustada {
                             font-size: 12px;
                             table-layout: auto;
@@ -259,14 +275,11 @@
 
                 </div>
             </div>
-<div class="d-flex justify-content-center mt-4">
-                        <nav>
-                            <div class="d-flex justify-content-center mt-4">
-    {{ $chassis->links('pagination::bootstrap-4') }}
-</div>
-
-                        </nav>
-                    </div>
+            <div id="paginacion" class="d-flex justify-content-center mt-2">
+                <nav>
+                    {{ $chassis->links('pagination::bootstrap-4') }}
+                </nav>
+            </div>
             {{-- JS --}}
             <script src="{{ asset('archivos/tables/table.js') }}"></script>
 
@@ -321,8 +334,20 @@
 
                     document.addEventListener('click', cerrarMenus);
                     window.addEventListener('resize', cerrarMenus);
-                    document.getElementById('form-filtros').closest('.table-responsive')
-                        .addEventListener('scroll', cerrarMenus);
+
+                    // Ajusta la altura de la tabla al espacio libre, dejando visible la paginación
+                    const contenedor = document.getElementById('tabla-scroll');
+                    const paginacion = document.getElementById('paginacion');
+
+                    function ajustarAltura() {
+                        const arriba = contenedor.getBoundingClientRect().top;
+                        const abajo = paginacion.offsetHeight + 60;
+                        contenedor.style.maxHeight = Math.max(250, window.innerHeight - arriba - abajo) + 'px';
+                    }
+
+                    ajustarAltura();
+                    window.addEventListener('resize', ajustarAltura);
+                    contenedor.addEventListener('scroll', cerrarMenus);
                 });
             </script>
 
