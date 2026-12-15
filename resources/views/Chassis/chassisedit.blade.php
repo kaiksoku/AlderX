@@ -22,7 +22,7 @@
     }
 </style>
 
-<title>Registrar Chassis</title>
+<title>Editar Chassis</title>
 
 <head>
     <link rel="stylesheet" href="{{ asset('archivos/tables/table.css') }}">
@@ -61,124 +61,120 @@
 
     <div class="card card-outline card-warning">
         <div class="card-header">
-            <h3 class="card-title">Registrar Chassis</h3>
+            <h3 class="card-title">Editar Chassis {{ $chassis->chass_numero }}</h3>
         </div>
 
-        <div class="card-body">
-        
-            <form action="{{ route('chassis.update') }}" method="POST" class="form-chassis">
-                @csrf
+        <form action="{{ route('chassis.actualizar', $chassis->chass_id) }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="card-body">
+            <div class="form-chassis">
 
                 <div class="row mb-3">
-    <div class="col-md-6">
-        <label for="chass_numero" class="form-label">Número de Chassis</label>
-        <input
-            type="number"
-            class="form-control"
-            name="chass_numero"
-            id="chass_numero"
-            value="{{ old('chass_numero', $chassis->chass_numero) }}"
-            required  readonly
-        >
-    </div>
+                    <div class="col-md-6">
+                        <label for="chass_numero" class="form-label">Número de Chassis</label>
+                        <input
+                            type="number"
+                            class="form-control"
+                            name="chass_numero"
+                            id="chass_numero"
+                            value="{{ old('chass_numero', $chassis->chass_numero) }}"
+                            required
+                        >
+                    </div>
 
-    <div class="col-md-6">
-        <label for="chass_placa" class="form-label">Placa</label>
-        <input
-            type="text"
-            class="form-control"
-            name="chass_placa"
-            id="chass_placa"
-            value="{{ old('chass_placa', $chassis->chass_placa) }}"
-            required  readonly
-        >
-    </div>
-</div>
-
-<div class="row mb-3">
-    <div class="col-md-4">
-        <label for="chass_ejes" class="form-label">Ejes</label>
-        <select
-            class="form-control"
-            name="chass_ejes"
-            id="chass_ejes"
-            required  readonly
-        >
-            <option value="">Seleccione una opción</option>
-            <option value="2" {{ old('chass_ejes', $chassis->chass_ejes) == 2 ? 'selected' : '' }}>2</option>
-            <option value="3" {{ old('chass_ejes', $chassis->chass_ejes) == 3 ? 'selected' : '' }}>3</option>
-        </select>
-    </div>
-
-    <div class="col-md-4">
-        <label for="chass_medida" class="form-label">Medida</label>
-        <select
-            class="form-control"
-            name="chass_medida"
-            id="chass_medida"
-            required  readonly
-        >
-            <option value="">Seleccione una opción</option>
-            <option value="20" {{ old('chass_medida', $chassis->chass_medida) == 20 ? 'selected' : '' }}>20</option>
-            <option value="40" {{ old('chass_medida', $chassis->chass_medida) == 40 ? 'selected' : '' }}>40</option>
-        </select>
-    </div>
-
-    <div class="col-md-4">
-    <label for="chass_estado" class="form-label">Estado</label>
-    <select
-        class="form-control"
-        name="chass_estado"
-        id="chass_estado"
-        required
-    >
-        <option value="Disponible"
-            {{ old('chass_estado', $chassis->chass_estado ?? 'Disponible') == 'Disponible' ? 'selected' : '' }}>
-            Disponible
-        </option>
-
-        <option value="Taller"
-            {{ old('chass_estado', $chassis->chass_estado ?? 'Disponible') == 'Taller' ? 'selected' : '' }}>
-            Taller
-        </option>
-    </select>
-</div>
-
-</div>
-
-<div class="row mb-3">
-    <div class="col-md-6">
-        <label for="chass_tipo" class="form-label">Tipo</label>
-        <select class="form-control" name="chass_tipo" id="chass_tipo">
-            <option value="">Sin especificar</option>
-            @foreach(['Ganzo', 'Plano', 'Buchaca'] as $opcion)
-                <option value="{{ $opcion }}" {{ old('chass_tipo', $chassis->chass_tipo) == $opcion ? 'selected' : '' }}>{{ $opcion }}</option>
-            @endforeach
-        </select>
-    </div>
-
-    <div class="col-md-6">
-        <label for="chass_categoria" class="form-label">Categoría</label>
-        <select class="form-control" name="chass_categoria" id="chass_categoria">
-            <option value="">Sin especificar</option>
-            @foreach(['Madre', 'Normal', 'Extensible'] as $opcion)
-                <option value="{{ $opcion }}" {{ old('chass_categoria', $chassis->chass_categoria) == $opcion ? 'selected' : '' }}>{{ $opcion }}</option>
-            @endforeach
-        </select>
-    </div>
-</div>
-
-
-        </div>
-        <div class="card-footer">
-                <div class="row d-flex justify-content-center">
-                    <div class="col-lg-4 text-center">
-                            <button type="submit" class="btn btn-primary">Registras Chassis</button>
+                    <div class="col-md-6">
+                        <label for="chass_placa" class="form-label">Placa</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            name="chass_placa"
+                            id="chass_placa"
+                            value="{{ old('chass_placa', $chassis->chass_placa) }}"
+                            required
+                        >
                     </div>
                 </div>
-        </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="chass_ejes" class="form-label">Ejes</label>
+                        <select
+                            class="form-control"
+                            name="chass_ejes"
+                            id="chass_ejes"
+                            required
+                        >
+                            <option value="">Seleccione una opción</option>
+                            <option value="2" {{ old('chass_ejes', $chassis->chass_ejes) == 2 ? 'selected' : '' }}>2</option>
+                            <option value="3" {{ old('chass_ejes', $chassis->chass_ejes) == 3 ? 'selected' : '' }}>3</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="chass_medida" class="form-label">Medida</label>
+                        <select
+                            class="form-control"
+                            name="chass_medida"
+                            id="chass_medida"
+                            required
+                        >
+                            <option value="">Seleccione una opción</option>
+                            <option value="20" {{ old('chass_medida', $chassis->chass_medida) == 20 ? 'selected' : '' }}>20</option>
+                            <option value="40" {{ old('chass_medida', $chassis->chass_medida) == 40 ? 'selected' : '' }}>40</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="chass_estado" class="form-label">Estado</label>
+                        <select
+                            class="form-control"
+                            name="chass_estado"
+                            id="chass_estado"
+                            required
+                        >
+                            @foreach(['Disponible', 'Taller'] as $opcion)
+                                <option value="{{ $opcion }}" {{ old('chass_estado', $chassis->chass_estado) == $opcion ? 'selected' : '' }}>{{ $opcion }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="chass_tipo" class="form-label">Tipo</label>
+                        <select class="form-control" name="chass_tipo" id="chass_tipo">
+                            <option value="">Sin especificar</option>
+                            @foreach(['Ganzo', 'Plano', 'Buchaca'] as $opcion)
+                                <option value="{{ $opcion }}" {{ old('chass_tipo', $chassis->chass_tipo) == $opcion ? 'selected' : '' }}>{{ $opcion }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="chass_categoria" class="form-label">Categoría</label>
+                        <select class="form-control" name="chass_categoria" id="chass_categoria">
+                            <option value="">Sin especificar</option>
+                            @foreach(['Madre', 'Normal', 'Extensible'] as $opcion)
+                                <option value="{{ $opcion }}" {{ old('chass_categoria', $chassis->chass_categoria) == $opcion ? 'selected' : '' }}>{{ $opcion }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+            </div>
+
+            <div class="card-footer">
+                <div class="row d-flex justify-content-center">
+                    <div class="col-lg-4 text-center">
+                        <a href="{{ route('chassis') }}" class="btn btn-outline-secondary mr-2">Cancelar</a>
+                        <button type="submit" class="btn btn-warning">Actualizar Chassis</button>
+                    </div>
+                </div>
+            </div>
         </form>
     </div>
-</div>
 
 @endsection

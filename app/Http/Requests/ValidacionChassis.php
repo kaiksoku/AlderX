@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ValidacionChassis extends FormRequest
 {
@@ -19,19 +20,23 @@ class ValidacionChassis extends FormRequest
      */
     public function rules(): array
     {
+        // Chassis que se está editando (null al registrar uno nuevo)
+        $chassis = $this->route('chassis');
+        $idActual = $chassis?->chass_id;
+
         return [
 
             'chass_numero' => [
                 'required',
                 'digits:4',
-                'unique:chassis,chass_numero'
+                Rule::unique('chassis', 'chass_numero')->ignore($idActual, 'chass_id')
             ],
 
             'chass_placa' => [
                 'required',
                 'string',
                 'max:8',
-                'unique:chassis,chass_placa'
+                Rule::unique('chassis', 'chass_placa')->ignore($idActual, 'chass_id')
             ],
 
             'chass_ejes' => [

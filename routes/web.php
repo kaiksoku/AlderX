@@ -56,11 +56,17 @@ Route::get('chassis/exportar', [ChassisController::class, 'exportar'])->middlewa
 Route::get('chassis/create', [ChassisController::class, 'create'])->middleware(['auth', 'can:Crear Chassis'])->name('chassis.create');
 Route::post('chassis/guardar', [ChassisController::class, 'store'])->middleware(['auth', 'can:Crear Chassis'])->name('chassis.guardar');
 Route::get('chassis/edit/{id}', [ChassisController::class, 'edit'])->middleware(['auth', 'can:Editar Chassis'])->name('chassis.editar');
-Route::post('chassis/update', [ChassisController::class, 'update'])->middleware(['auth', 'can:Editar Chassis'])->name('chassis.actualizar');
-Route::get('chassis/destroy/{id}', [ChassisController::class, 'destroy'])->middleware(['auth', 'can:Eliminar Chassis'])->name('chassis.destroy');
+Route::put('chassis/update/{chassis}', [ChassisController::class, 'update'])->middleware(['auth', 'can:Editar Chassis'])->name('chassis.actualizar');
+Route::delete('chassis/destroy/{id}', [ChassisController::class, 'destroy'])->middleware(['auth', 'can:Eliminar Chassis'])->name('chassis.destroy');
 
 // Módulo Genset
 Route::get('genset', [GensetController::class, 'show'])->middleware(['auth', 'can:Ver Genset'])->name('genset');
+Route::get('genset/exportar', [GensetController::class, 'exportar'])->middleware(['auth', 'can:Ver Genset'])->name('genset.exportar');
+Route::get('genset/create', [GensetController::class, 'create'])->middleware(['auth', 'can:Crear Genset'])->name('genset.create');
+Route::post('genset/guardar', [GensetController::class, 'store'])->middleware(['auth', 'can:Crear Genset'])->name('genset.guardar');
+Route::get('genset/edit/{id}', [GensetController::class, 'edit'])->middleware(['auth', 'can:Editar Genset'])->name('genset.editar');
+Route::put('genset/update/{genset}', [GensetController::class, 'update'])->middleware(['auth', 'can:Editar Genset'])->name('genset.actualizar');
+Route::delete('genset/destroy/{id}', [GensetController::class, 'destroy'])->middleware(['auth', 'can:Eliminar Genset'])->name('genset.destroy');
 
 // Módulo Salidas 
 Route::get('salidas', [SalidasController::class, 'show'])->middleware(['auth', 'can:Crear Salidas'])->name('salidas');

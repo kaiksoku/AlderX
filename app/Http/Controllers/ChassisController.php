@@ -120,7 +120,7 @@ public function update(ValidacionChassis $request, Chassis $chassis)
     } catch (\Exception $e) {
 
         return redirect()
-            ->route('chassis.edit', $chassis->id)
+            ->route('chassis.editar', $chassis->chass_id)
             ->with(
                 'mensaje de error',
                 'Hubo un problema al actualizar el chassis. Por favor, intente nuevamente.'

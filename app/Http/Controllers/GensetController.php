@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\GensetExport;
 use App\Models\Genset;
+use App\Http\Requests\ValidacionGenset;
 
 class GensetController extends Controller
 {
-    
+
 public function __construct()
     {
         $this->middleware('auth');
@@ -14,53 +17,138 @@ public function __construct()
 
     public function show(Request $request)
 {
-    $query = Genset::query();
+    $genset = Genset::query()
+        ->filtrar($this->filtros($request))
+        ->orderBy('gen_numero')
+        ->paginate(50)
+        ->withQueryString();
 
-    if ($request->filled('gen_numero')) {
-        $query->where('gen_numero', 'like', $request->gen_numero . '%');
+    // Valores disponibles en cada columna para los filtros del encabezado
+    $opciones = [];
+    foreach (Genset::FILTRABLES as $columna) {
+        $opciones[$columna] = Genset::query()
+            ->whereNotNull($columna)
+            ->distinct()
+            ->orderBy($columna)
+            ->pluck($columna);
     }
 
-    if ($request->filled('gen_medida')) {
-        $query->where('gen_medida', $request->gen_medida);
+    return view('genset.gensetview', compact('genset', 'opciones'));
+}
+
+public function exportar(Request $request)
+{
+    return Excel::download(
+        new GensetExport($this->filtros($request)),
+        'genset_' . now()->format('Y-m-d') . '.xlsx'
+    );
+}
+
+// Filtros recibidos como columna[]=valor; se ignora cualquier otra clave
+private function filtros(Request $request): array
+{
+    return collect(Genset::FILTRABLES)
+        ->mapWithKeys(fn($columna) => [$columna => (array) $request->input($columna, [])])
+        ->all();
+}
+
+
+public function create()
+{
+    return view('genset.gensetcreate');
+}
+
+
+public function store(ValidacionGenset $request)
+{
+    try {
+
+        $data = $request->validated();
+
+        Genset::create($data);
+
+        return redirect()
+            ->route('genset')
+            ->with('mensaje', 'Genset registrado correctamente');
+
+    } catch (\Exception $e) {
+
+        return redirect()
+            ->route('genset.create')
+            ->with(
+                'mensaje de error',
+                'Hubo un problema al registrar el genset. Por favor, intente nuevamente.'
+            )
+            ->withInput();
     }
-
-    if ($request->filled('gen_consumo')) {
-        $query->where('gen_consumo', $request->gen_consumo);
-    }
-
-    if ($request->filled('gen_estado')) {
-        $query->where('gen_estado', 'like', $request->gen_estado . '%');
-    }
-
-    $genset = $query->orderBy('gen_numero')
-                     ->paginate(50)
-                     ->withQueryString();
-
-    return view('genset.gensetview', compact('genset'));
 }
 
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit($id)
     {
-        //
+        try {
+
+            $genset = Genset::findOrFail($id);
+
+            return view('genset.gensetedit', compact('genset'));
+
+        } catch (\Exception $e) {
+
+            return redirect()
+                ->route('genset')
+                ->with(
+                    'mensaje de error',
+                    'El genset que intenta editar no existe o fue eliminado.'
+                );
+        }
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(ValidacionGenset $request, Genset $genset)
     {
-        //
+        try {
+
+            $data = $request->validated();
+
+            $genset->update($data);
+
+            return redirect()
+                ->route('genset')
+                ->with('mensaje', 'Genset actualizado correctamente');
+
+        } catch (\Exception $e) {
+
+            return redirect()
+                ->route('genset.editar', $genset->gen_id)
+                ->with(
+                    'mensaje de error',
+                    'Hubo un problema al actualizar el genset. Por favor, intente nuevamente.'
+                )
+                ->withInput();
+        }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy($id)
     {
-        //
+        try {
+
+            $genset = Genset::findOrFail($id);
+            $genset->delete();
+
+            return redirect()
+                ->route('genset')
+                ->with('mensaje', 'Genset eliminado correctamente');
+
+        } catch (\Exception $e) {
+
+            return redirect()
+                ->route('genset')
+                ->with(
+                    'mensaje de error',
+                    'Hubo un problema al eliminar el genset. Por favor, intente nuevamente.'
+                );
+        }
     }
 }

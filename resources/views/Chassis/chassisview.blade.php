@@ -272,25 +272,30 @@
             <td style="display: flex; align-items: center;">
                 &nbsp;&nbsp;&nbsp;
 
-                {{-- EDITAR (SOLO VISUAL) --}}
-                <a href=""
-   data-toggle="tooltip"
-   title="Editar registro"
-   style="margin: 0 8px;">
-    <i class="far fa-edit text-primary"></i>
-</a>
-
+                {{-- EDITAR --}}
+                @can('Editar Chassis')
+                    <a href="{{ route('chassis.editar', $item->chass_id) }}"
+                       data-toggle="tooltip"
+                       title="Editar registro"
+                       style="margin: 0 8px;">
+                        <i class="far fa-edit text-primary"></i>
+                    </a>
+                @endcan
 
                 &nbsp;&nbsp;
 
-                {{-- ELIMINAR (SOLO VISUAL) --}}
-               <a href="{{ route('chassis.destroy', $item->chass_id) }}"
-   data-toggle="tooltip"
-   title="Eliminar registro"
-   style="margin: 0 8px;"
-   onclick="return confirm('¿Está seguro de eliminar este chassis?');">
-    <i class="far fa-trash-alt text-danger"></i>
-</a>
+                {{-- ELIMINAR --}}
+                @can('Eliminar Chassis')
+                    <form action="{{ route('chassis.destroy', $item->chass_id) }}" method="POST" class="d-inline"
+                          onsubmit="return confirm('¿Está seguro de eliminar este chassis?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" data-toggle="tooltip" title="Eliminar registro"
+                                class="btn btn-link p-0" style="margin: 0 8px;">
+                            <i class="far fa-trash-alt text-danger"></i>
+                        </button>
+                    </form>
+                @endcan
 
             </td>
         </tr>
@@ -335,6 +340,7 @@
                             menu.style.top = caja.bottom + 4 + 'px';
                             menu.style.left = Math.min(caja.left, window.innerWidth - 240) + 'px';
                             menu.hidden = false;
+                            ignorarHasta = Date.now() + 800;
                             menu.querySelector('.filtro-buscar').focus();
                         });
 
@@ -363,7 +369,15 @@
                     });
 
                     document.addEventListener('click', cerrarMenus);
-                    window.addEventListener('resize', cerrarMenus);
+
+                    // En móvil, el teclado virtual cambia solo el alto de la ventana (resize) y el
+                    // navegador desplaza la tabla para mostrar el campo: no deben cerrar el menú.
+                    let anchoVentana = window.innerWidth;
+                    let ignorarHasta = 0;
+
+                    function escribiendoEnFiltro() {
+                        return !!document.activeElement && !!document.activeElement.closest('.filtro-menu');
+                    }
 
                     // Ajusta la altura de la tabla al espacio libre, dejando visible la paginación
                     const contenedor = document.getElementById('tabla-scroll');
@@ -376,8 +390,21 @@
                     }
 
                     ajustarAltura();
-                    window.addEventListener('resize', ajustarAltura);
-                    contenedor.addEventListener('scroll', cerrarMenus);
+
+                    window.addEventListener('resize', function () {
+                        if (window.innerWidth === anchoVentana && escribiendoEnFiltro()) {
+                            ignorarHasta = Date.now() + 800;
+                            return;
+                        }
+                        anchoVentana = window.innerWidth;
+                        cerrarMenus();
+                        ajustarAltura();
+                    });
+
+                    contenedor.addEventListener('scroll', function () {
+                        if (Date.now() < ignorarHasta || escribiendoEnFiltro()) return;
+                        cerrarMenus();
+                    });
                 });
             </script>
 
