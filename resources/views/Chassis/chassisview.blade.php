@@ -42,6 +42,36 @@
         font-size: 12px;
         cursor: pointer;
     }
+
+    /* Móvil: título arriba y botones en filas que se reparten el ancho */
+    @media (max-width: 767.98px) {
+        .chassis-barra {
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+
+        .chassis-barra .card-title {
+            float: none;
+        }
+
+        .chassis-acciones {
+            flex-wrap: wrap;
+            column-gap: 8px;
+            margin-top: 10px;
+        }
+
+        .chassis-acciones small {
+            flex: 1 1 100%;
+            margin: 0 0 8px 0 !important;
+        }
+
+        .chassis-acciones .btn {
+            flex: 1 1 auto;
+            margin: 0 0 8px 0 !important;
+            white-space: nowrap;
+            text-align: center;
+        }
+    }
 </style>
 
 @php
@@ -97,10 +127,10 @@
 
             {{-- HEADER --}}
             <div class="card-header">
-    <div class="d-flex align-items-center justify-content-between w-100">
+    <div class="d-flex align-items-center justify-content-between w-100 chassis-barra">
         <h3 class="card-title mb-0">Inventario de Chassis</h3>
 
-        <div class="d-flex align-items-center">
+        <div class="d-flex align-items-center chassis-acciones">
             <small class="text-muted mr-3">{{ $chassis->total() }} chassis</small>
 
             @if($hayFiltros)

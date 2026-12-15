@@ -15,6 +15,51 @@
         line-height: 1.1;
         border-radius: 3px;
     }
+
+    /* Móvil: los campos y botones de fecha se apilan y ocupan todo el ancho */
+    @media (max-width: 767.98px) {
+        .historial-barra {
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+
+        .historial-barra > small {
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .historial-form {
+            flex-wrap: wrap;
+        }
+
+        .historial-form .historial-fecha {
+            flex: 1 1 100%;
+            margin: 0 0 8px 0 !important;
+        }
+
+        .historial-form .historial-fecha span {
+            min-width: 52px;
+        }
+
+        .historial-form .historial-fecha input {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .historial-form .historial-accion {
+            flex: 1 1 0;
+            margin: 0 !important;
+        }
+
+        .historial-form .historial-accion + .historial-accion {
+            margin-left: 8px !important;
+        }
+
+        .historial-form .historial-accion .btn {
+            width: 100%;
+            white-space: nowrap;
+        }
+    }
 </style>
 
 @php
@@ -59,27 +104,27 @@
 
                 <br>
 
-                <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center justify-content-between historial-barra">
 
                     {{-- FILTRO FECHAS --}}
-                    <form method="GET" action="{{ route('historial') }}" class="d-flex align-items-center">
-                        <div class="mr-2 d-flex align-items-center">
+                    <form method="GET" action="{{ route('historial') }}" class="d-flex align-items-center historial-form">
+                        <div class="mr-2 d-flex align-items-center historial-fecha">
                             <span class="mr-1">Desde:</span>
                             <input type="date" name="desde" class="form-control" value="{{ $desde }}" required>
                         </div>
 
-                        <div class="mr-2 d-flex align-items-center">
+                        <div class="mr-2 d-flex align-items-center historial-fecha">
                             <span class="mr-1">Hasta:</span>
                             <input type="date" name="hasta" class="form-control" value="{{ $hasta }}" required>
                         </div>
 
-                        <div class="">
+                        <div class="historial-accion">
                             <button type="submit" class="btn btn-reporte">
                                 Actualizar
                             </button>
                         </div>
 
-                        <div class="ml-2">
+                        <div class="ml-2 historial-accion">
                             <a id="btn-exportar"
                                href="{{ route('historial.exportar', ['desde' => $desde, 'hasta' => $hasta]) }}"
                                class="btn btn-success">

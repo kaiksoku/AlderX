@@ -15,6 +15,69 @@
         line-height: 1.1;
         border-radius: 3px;
     }
+
+    /* Móvil y tablet (incluido horizontal): cada campo ocupa su propia fila y el botón de Excel todo el ancho */
+    @media (max-width: 1199.98px) {
+        .consulta-barra {
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+
+        .consulta-barra .consulta-envoltorio {
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch !important;
+        }
+
+        .card-body .consulta-barra .input-group-wrapper,
+        .consulta-barra .input-group-wrapper {
+            overflow: visible;
+        }
+
+        #search-form {
+            flex-wrap: wrap !important;
+            width: 100% !important;
+            margin-bottom: 8px;
+        }
+
+        #search-form .input-group-prepend {
+            flex: 0 0 70px;
+            margin-bottom: 8px;
+        }
+
+        #search-form .input-group-prepend .input-group-text {
+            width: 100%;
+            border-radius: .25rem 0 0 .25rem;
+        }
+
+        #search-form input[type="date"] {
+            flex: 1 1 calc(100% - 70px);
+            min-width: 0 !important;
+            margin: 0 0 8px 0 !important;
+            border-radius: 0 .25rem .25rem 0 !important;
+        }
+
+        #search-form input[type="search"] {
+            flex: 1 1 calc(100% - 48px);
+            min-width: 0 !important;
+            margin: 0 !important;
+            border-radius: .25rem 0 0 .25rem !important;
+        }
+
+        #search-form .input-group-append {
+            flex: 0 0 48px;
+        }
+
+        #search-form .input-group-append .btn {
+            width: 100%;
+            border-radius: 0 .25rem .25rem 0;
+        }
+
+        .consulta-barra .consulta-exportar {
+            margin-left: 0 !important;
+            text-align: center;
+        }
+    }
 </style>
 
 
@@ -59,18 +122,18 @@
                 </div>
 
                 <br>
-                <div class="d-flex align-items-center table-hover justify-content-between">
-            
-                
+                <div class="d-flex align-items-center table-hover justify-content-between consulta-barra">
+
+
                 <!-- Barra de búsqueda -->
-                <div class="ms-auto d-flex align-items-center">
-                    <div class="input-group-wrapper d-flex align-items-center">
+                <div class="ms-auto d-flex align-items-center consulta-envoltorio">
+                    <div class="input-group-wrapper d-flex align-items-center consulta-envoltorio">
                     <form action="{{ route('consultas') }}" method="GET" class="input-group flex-nowrap" id="search-form" style="max-width: none; width: auto;">
                             <div class="input-group-prepend"><span class="input-group-text">Desde</span></div>
                             <input type="date" name="desde" class="form-control" value="{{ $desde }}" required style="min-width: 150px;" />
                             <div class="input-group-prepend"><span class="input-group-text">Hasta</span></div>
                             <input type="date" name="hasta" class="form-control" value="{{ $hasta }}" required style="min-width: 150px;" />
-                            <input type="search" id="form1" name="buscar" class="form-control" value="{{ $buscar }}" maxlength="50" autofocus autocomplete="off" placeholder="Genset, chassis, contenedor o placa de cabezal" style="min-width: 340px;" />
+                            <input type="search" id="form1" name="buscar" class="form-control" value="{{ $buscar }}" maxlength="50" autocomplete="off" placeholder="Genset, chassis, contenedor o placa de cabezal" style="min-width: 340px;" />
                             <div class="input-group-append">
                                 <button type="submit" class="btn btn-primary">
                                     <i class="fas fa-search"></i>
@@ -80,11 +143,11 @@
 
                         {{-- Siempre visible; se habilita cuando la búsqueda tiene resultados --}}
                         @if($buscar !== '' && $movimientos->isNotEmpty())
-                            <a href="{{ route('consultas.exportar', ['buscar' => $buscar, 'desde' => $desde, 'hasta' => $hasta]) }}" class="btn btn-success ml-2" style="white-space: nowrap;">
+                            <a href="{{ route('consultas.exportar', ['buscar' => $buscar, 'desde' => $desde, 'hasta' => $hasta]) }}" class="btn btn-success ml-2 consulta-exportar" style="white-space: nowrap;">
                                 <i class="fas fa-file-excel"></i> Exportar a Excel
                             </a>
                         @else
-                            <span class="btn btn-success ml-2 disabled" style="white-space: nowrap;" title="Realice una búsqueda con resultados para exportar">
+                            <span class="btn btn-success ml-2 disabled consulta-exportar" style="white-space: nowrap;" title="Realice una búsqueda con resultados para exportar">
                                 <i class="fas fa-file-excel"></i> Exportar a Excel
                             </span>
                         @endif
@@ -188,6 +251,10 @@
 
             <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // table.js envía la búsqueda al perder el foco con el campo vacío, lo que impedía
+    // salir de la vista sin buscar; se intercepta el evento antes de que llegue al campo.
+    document.getElementById('search-form').addEventListener('focusout', e => e.stopPropagation(), true);
+
     // Ajusta la altura de la tabla al espacio disponible para que solo ella se desplace
     const contenedor = document.getElementById('tabla-scroll');
 
