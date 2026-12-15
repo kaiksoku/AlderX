@@ -66,13 +66,26 @@ document.addEventListener('DOMContentLoaded', function () {
             visible: document.getElementById('gen_numero'),
             id: document.getElementById('gen_id_1'),
             feedback: document.getElementById('genset-feedback'),
+            salida: {
+                pv: 'gen_pv', fecha_pv: 'gen_fecha_pv', horometro: 'gen_horometro_salida', galones: 'mov_comb_galones_salida',
+                abastecimiento: 'mov_comb_carga', tanque: 'mov_comb_tanque', puerta: 'mov_comb_puerta',
+                panel_1: 'mov_comb_panel_1', panel_2: 'mov_comb_panel_2',
+            },
         },
         {
             visible: document.getElementById('gen_numero_2'),
             id: document.getElementById('gen_id_2'),
             feedback: document.getElementById('genset-feedback-2'),
+            salida: {
+                pv: 'gen_pv_2', fecha_pv: 'gen_fecha_pv_2', horometro: 'gen_horometro_salida_2', galones: 'mov_comb_galones_salida_2',
+                abastecimiento: 'mov_comb_carga_2', tanque: 'mov_comb_tanque_2', puerta: 'mov_comb_puerta_2',
+                panel_1: 'mov_comb_panel_1_2', panel_2: 'mov_comb_panel_2_2',
+            },
         },
     ];
+
+    // Solo estos vienen siempre de la salida del genset; el resto se puede corregir en el ingreso
+    const soloLecturaSalida = ['horometro', 'galones'];
 
     gensets.forEach(function (g) {
         g.version = 0;
@@ -85,12 +98,26 @@ document.addEventListener('DOMContentLoaded', function () {
         g.feedback.style.color = color;
     }
 
+    // Datos con los que el genset salió la última vez (aunque fuera en otro chassis); sin salida previa quedan vacíos
+    function cargarUltimaSalida(g, ultima) {
+        Object.entries(g.salida).forEach(function ([clave, nombre]) {
+            const input = campo(nombre);
+            input.value = ultima ? ultima[clave] : '';
+            if (input.type === 'date' && input.value === '') input.value = fechaHoy;
+            // Sin salida previa no hay de dónde tomarlos: se dejan editables para no bloquear el ingreso
+            if (soloLecturaSalida.includes(clave)) input.readOnly = ultima !== null;
+        });
+    }
+
     function reiniciarGenset(g) {
         g.version++;
         g.valido = false;
         g.ultimo = '';
         g.id.value = '';
         g.feedback.textContent = '';
+        // Esos datos pertenecían al genset anterior
+        cargarUltimaSalida(g, null);
+        soloLecturaSalida.forEach(clave => campo(g.salida[clave]).readOnly = true);
     }
 
     function gensetsDuplicados() {
@@ -122,11 +149,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.status === 'valido') {
                     g.id.value = data.id ?? '';
                     g.valido = true;
-                    marcarGenset(g, '✔ Genset válido', 'green');
                     if (gensetsDuplicados()) {
                         g.id.value = '';
                         g.valido = false;
                         marcarGenset(g, '✖ Genset duplicado', 'red');
+                        return;
+                    }
+                    cargarUltimaSalida(g, data.ultima_salida);
+                    if (data.ultima_salida) {
+                        marcarGenset(g, '✔ Genset válido (datos de su última salida, boleta ' + data.ultima_salida.boleta + ')', 'green');
+                    } else {
+                        marcarGenset(g, '⚠ Genset válido, pero no tiene salidas registradas: ingrese el horómetro y los galones de salida', 'orange');
                     }
                     return;
                 }
@@ -239,11 +272,24 @@ document.addEventListener('DOMContentLoaded', function () {
     let versionBusqueda = 0;
 
     // Campos que no dependen de la salida y se conservan al vaciar el formulario
-    const conservar = ['mov_boleta', 'mov_recinto', 'mov_digitador', 'mov_movimiento', 'mov_fecha', 'mov_hora', 'firma_piloto', '_token'];
+    const conservar = ['mov_boleta', 'mov_recinto', 'mov_condicionista', 'mov_digitador', 'mov_movimiento', 'mov_fecha', 'mov_hora', 'firma_piloto', '_token'];
 
     function marcarBoleta(texto, color) {
         boletaFeedback.textContent = texto;
         boletaFeedback.style.color = color;
+    }
+
+    // Sin una boleta válida cargada no se puede escribir en el resto del formulario
+    const bloqueos = document.querySelectorAll('fieldset.bloqueo-boleta');
+    const btnGuardar = document.getElementById('btn-guardar');
+
+    function actualizarBloqueo() {
+        const habilitado = boletaCargada !== '' && boletaCargada === boleta.value.trim();
+        bloqueos.forEach(fieldset => fieldset.disabled = !habilitado);
+        btnGuardar.disabled = !habilitado;
+        if (!habilitado && boletaFeedback.textContent === '') {
+            marcarBoleta(' Habilitar formulario', 'gray');
+        }
     }
 
     function asignar(nombre, valor) {
@@ -332,11 +378,14 @@ document.addEventListener('DOMContentLoaded', function () {
                     llenar(data);
                     boletaCargada = valor;
                     marcarBoleta('✔ Salida encontrada', 'green');
+                    actualizarBloqueo();
+                    campo('mov_cabezal').focus();
                     mostrarMensaje('Se cargaron los datos de la salida. Actualiza lo que haya cambiado antes de guardar.', 'success');
                 } else {
                     vaciar();
                     boletaCargada = '';
                     marcarBoleta('✖ ' + data.mensaje, 'red');
+                    actualizarBloqueo();
                 }
             })
             .catch(function () {
@@ -352,6 +401,7 @@ document.addEventListener('DOMContentLoaded', function () {
         versionBusqueda++;
         boletaEnCurso = '';
         marcarBoleta('', '');
+        actualizarBloqueo();
     });
     boleta.addEventListener('blur', buscarSalida);
     boleta.addEventListener('keydown', function (e) {
@@ -428,4 +478,5 @@ document.addEventListener('DOMContentLoaded', function () {
     actualizarMotor();
     actualizarContenedor();
     aplicarEjes(campo('chass_ejes').value);
+    actualizarBloqueo();
 });

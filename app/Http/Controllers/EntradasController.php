@@ -26,8 +26,9 @@ class EntradasController extends Controller
      */
     public function show()
     {
-        $users = User::orderBy('name')->pluck('name', 'id');
-        return view('Operaciones.Entradas.entradascreate', compact('users'));
+        return view('Operaciones.Entradas.entradascreate', [
+            'users' => User::orderBy('name')->pluck('name', 'id'),
+        ]);
     }
 
     /**
@@ -69,7 +70,45 @@ class EntradasController extends Controller
             return response()->json(['status' => 'taller']);
         }
 
-        return response()->json(['status' => 'valido', 'id' => $genset->gen_id]);
+        return response()->json([
+            'status' => 'valido',
+            'id' => $genset->gen_id,
+            'ultima_salida' => $this->datosUltimaSalidaGenset($genset->gen_id),
+        ]);
+    }
+
+    /**
+     * Datos con los que salió el genset la última vez, tomados de la posición (1 o 2) que ocupó en esa salida.
+     * Sirve cuando el genset regresa en un chassis distinto al que se lo llevó.
+     */
+    private function datosUltimaSalidaGenset($gensetId): ?array
+    {
+        $salida = Movimiento::where('mov_tipomovimiento', 'salida')
+            ->where(fn($query) => $query->where('mov_genset_1', $gensetId)->orWhere('mov_genset_2', $gensetId))
+            ->orderByDesc('mov_id')
+            ->first();
+
+        if (!$salida) {
+            return null;
+        }
+
+        $n = (string) $salida->mov_genset_1 === (string) $gensetId ? 1 : 2;
+        $texto = fn($valor) => $valor === null ? '' : (string) $valor;
+        $numero = fn($valor) => $valor === null ? '' : (string) (float) $valor;
+        $fecha = $salida->{"mov_gensetfecha_$n"};
+
+        return [
+            'boleta' => $salida->mov_boleta,
+            'pv' => $texto($salida->{"mov_pvgenset_$n"}),
+            'fecha_pv' => $fecha ? substr((string) $fecha, 0, 10) : '',
+            'horometro' => $numero($salida->{"mov_horometro_salida_$n"}),
+            'galones' => $numero($salida->{"mov_gal_salida_$n"}),
+            'abastecimiento' => $numero($salida->{"mov_gal_diferencia_$n"}),
+            'tanque' => $texto($salida->{"mov_marchamotanque_$n"}),
+            'puerta' => $texto($salida->{"mov_marchamopuerta_$n"}),
+            'panel_1' => $texto($salida->{"mov_marchamopanel1_$n"}),
+            'panel_2' => $texto($salida->{"mov_marchamopanel2_$n"}),
+        ];
     }
 
     /**
@@ -84,7 +123,12 @@ class EntradasController extends Controller
                     ->withErrors(['recinto' => 'El usuario no tiene recinto asignado']);
             }
 
-            $resultado = $this->guardarService->guardar($request->validated());
+            // Un condicionista queda registrado como el condicionista de su propio ingreso
+            $datos = $request->validated();
+            if (auth()->user()->esCondicionista()) {
+                $datos['mov_condicionista'] = auth()->id();
+            }
+            $resultado = $this->guardarService->guardar($datos);
 
             return redirect()->route('entradas')
                 ->with('mensaje', 'Ingreso creado con éxito, número de boleta: ' . $resultado['boleta']);
@@ -123,7 +167,6 @@ class EntradasController extends Controller
             'mov_contenido' => $texto($salida->mov_contenido),
             'mov_cliente' => $texto($salida->mov_cliente),
             'mov_conductor' => $texto($salida->mov_conductor),
-            'mov_condicionista' => $texto($salida->mov_condicionista),
 
             'mov_chassis' => $texto($salida->mov_chassis),
             'chass_numero' => $texto($salida->chassis->chass_numero ?? null),
@@ -138,6 +181,11 @@ class EntradasController extends Controller
             'sin_motor' => $salida->mov_genset_1 === null,
             'toggle_genset_2' => $salida->mov_genset_1 !== null && $salida->mov_genset_2 !== null,
         ];
+
+        // Un condicionista queda fijo como el usuario; quien no lo es elige, por defecto el de la salida
+        if (!auth()->user()->esCondicionista()) {
+            $campos['mov_condicionista'] = $texto($salida->mov_condicionista);
+        }
 
         foreach (['mov_ch_suspension', 'mov_ch_guardafangos', 'mov_ch_patas', 'mov_ch_luces', 'mov_ch_seguridad',
                   'mov_ch_estructura_general', 'mov_gs_puertas', 'mov_gs_tapon', 'mov_gs_argolla',

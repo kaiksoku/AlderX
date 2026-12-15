@@ -129,8 +129,8 @@
         </td>
         <td>
             <div class="espacio-firma">
-                @if($tipo === 'SALIDA' && $firmaPiloto)
-                    <img src="{{ $firmaPiloto }}" alt="Firma del piloto">
+                @if($firma)
+                    <img src="{{ $firma }}" alt="Firma del piloto">
                 @endif
             </div>
             <div class="linea">Firma</div>

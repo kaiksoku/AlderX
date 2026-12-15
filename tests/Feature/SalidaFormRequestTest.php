@@ -59,8 +59,18 @@ class SalidaFormRequestTest extends TestCase
             $table->integer('next_sequence');
             $table->timestamps();
         });
+        Schema::create('roles', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('guard_name');
+        });
+        Schema::create('model_has_roles', function (Blueprint $table) {
+            $table->unsignedBigInteger('role_id');
+            $table->string('model_type');
+            $table->unsignedBigInteger('model_id');
+        });
 
-        DB::table('users')->insert(['id' => 1]);
+        DB::table('users')->insert([['id' => 1], ['id' => 2]]);
         DB::table('chassis')->insert(['chass_id' => 1, 'chass_numero' => '1240', 'chass_estado' => 'Disponible']);
         DB::table('genset')->insert([
             ['gen_id' => 1, 'gen_numero' => '1001', 'gen_estado' => 'disponible'],
@@ -138,7 +148,7 @@ class SalidaFormRequestTest extends TestCase
             'm' => $salida,
             'tipo' => 'SALIDA',
             'boleta' => $salida->mov_boleta,
-            'firmaPiloto' => $firma,
+            'firma' => $firma,
         ]);
         $dom = new \DOMDocument();
         $previous = libxml_use_internal_errors(true);
@@ -152,11 +162,12 @@ class SalidaFormRequestTest extends TestCase
         $this->assertSame(1, $xpath->query('//table[@class="firmas"]/tr/td[2]/div/img[@alt="Firma del piloto"]')->length);
         $this->assertSame(1, $xpath->query('//table[@class="firmas"]/tr/td[2]/div[@class="linea" and text()="Firma"]')->length);
 
+        // Cada lado muestra solo la firma que recibe: sin firma, no hay imagen
         $this->view('Operaciones.Registros.eir-lado', [
             'm' => $salida,
             'tipo' => 'INGRESO',
             'boleta' => $salida->mov_boleta,
-            'firmaPiloto' => $firma,
+            'firma' => null,
         ])->assertDontSee($firma);
 
         $response = $this->get('/eir/' . $salida->mov_boleta)
@@ -440,6 +451,29 @@ class SalidaFormRequestTest extends TestCase
         ]]);
     }
 
+    public function test_ingreso_valida_genset_con_los_datos_de_su_ultima_salida(): void
+    {
+        $this->get('/ajax/entradas/validar-genset?gen_numero=1001')
+            ->assertJson(['status' => 'valido', 'ultima_salida' => null]);
+
+        DB::table('movimientos')->insert(['mov_genset_1' => 1, 'mov_tipomovimiento' => 'salida', 'mov_recinto' => 1, 'mov_boleta' => '2026-0000001',
+            'mov_horometro_salida_1' => '90', 'mov_gal_salida_1' => '10', 'mov_gal_diferencia_1' => '0']);
+        // Ingreso del chassis que lo dejó afuera: sin genset, no debe afectar
+        DB::table('movimientos')->insert(['mov_tipomovimiento' => 'ingreso', 'mov_recinto' => 1, 'mov_boleta' => '2026-0000001']);
+        // Última salida del genset, en la posición 2
+        DB::table('movimientos')->insert(['mov_genset_1' => 2, 'mov_genset_2' => 1, 'mov_tipomovimiento' => 'salida', 'mov_recinto' => 1, 'mov_boleta' => '2026-0000002',
+            'mov_horometro_salida_1' => '1', 'mov_gal_salida_1' => '1', 'mov_gal_diferencia_1' => '1',
+            'mov_horometro_salida_2' => '250.5', 'mov_gal_salida_2' => '30', 'mov_gal_diferencia_2' => '5',
+            'mov_pvgenset_2' => 'PV-B', 'mov_gensetfecha_2' => '2026-11-02',
+            'mov_marchamotanque_2' => 'T-2', 'mov_marchamopuerta_2' => 'P-2', 'mov_marchamopanel1_2' => 'A-2', 'mov_marchamopanel2_2' => 'B-2']);
+
+        $this->get('/ajax/entradas/validar-genset?gen_numero=1001')->assertJson(['status' => 'valido', 'ultima_salida' => [
+            'boleta' => '2026-0000002', 'pv' => 'PV-B', 'fecha_pv' => '2026-11-02',
+            'horometro' => '250.5', 'galones' => '30', 'abastecimiento' => '5',
+            'tanque' => 'T-2', 'puerta' => 'P-2', 'panel_1' => 'A-2', 'panel_2' => 'B-2',
+        ]]);
+    }
+
     public function test_rechaza_genset_en_taller(): void
     {
         DB::table('genset')->where('gen_id', 1)->update(['gen_estado' => 'Taller']);
@@ -483,6 +517,23 @@ class SalidaFormRequestTest extends TestCase
         $this->flushSession();
         $this->post('/salidas', $datos)->assertSessionHasNoErrors();
         $this->assertSame(2, DB::table('movimientos')->count());
+    }
+
+    public function test_condicionista_queda_registrado_como_el_condicionista_de_su_salida(): void
+    {
+        DB::table('roles')->insert(['id' => 1, 'name' => 'Condicionista', 'guard_name' => 'web']);
+        DB::table('model_has_roles')->insert(['role_id' => 1, 'model_type' => User::class, 'model_id' => 1]);
+
+        $this->post('/salidas', array_merge($this->datosSalida(1), ['mov_condicionista' => '2']))->assertSessionHasNoErrors();
+
+        $this->assertSame('1', (string) DB::table('movimientos')->where('mov_chassis', 1)->value('mov_condicionista'));
+    }
+
+    public function test_quien_no_es_condicionista_elige_el_condicionista_de_la_salida(): void
+    {
+        $this->post('/salidas', array_merge($this->datosSalida(1), ['mov_condicionista' => '2']))->assertSessionHasNoErrors();
+
+        $this->assertSame('2', (string) DB::table('movimientos')->where('mov_chassis', 1)->value('mov_condicionista'));
     }
 
     public function test_valida_chassis_devuelve_los_ejes(): void

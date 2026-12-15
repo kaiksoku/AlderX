@@ -236,13 +236,7 @@
                     <br>
                     <div class="form-section">
                         <h6>Interchange</h6>
-                        <label>Condicionista</label>
-                        <select class="form-control" name="mov_condicionista" required>
-                            <option value="">Seleccione un condicionista</option>
-                            @foreach($users as $id => $name)
-                                <option value="{{ $id }}">{{ $name }}</option>
-                            @endforeach
-                        </select>
+                        @include('Operaciones._campo-condicionista')
                         <label>Digitador</label><input class="form-control" type="hidden" name="mov_digitador" value="{{ auth()->user()->id }}" readonly><input class="form-control" value="{{ auth()->user()->name ?? '' }}" readonly disabled>
                         <label>Movimiento</label><input value="Salida" class="form-control" name="mov_movimiento" readonly />
                         <div class="d-flex flex-wrap justify-content-center mt-3">

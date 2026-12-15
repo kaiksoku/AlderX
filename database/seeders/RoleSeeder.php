@@ -11,11 +11,9 @@ class RoleSeeder extends Seeder
     public function run()
     {
         $roleadmin = Role::create(['name' => 'Admin']);
-        $roleanalista = Role::create(['name' => 'Analista']);
         $rolesupervisor = Role::create(['name' => 'Supervisor']);
-        $rolesolicitante = Role::create(['name' => 'Solicitante']);
         $roleempleado = Role::create(['name' => 'Empleado']);
-        $rolecondicionista = Role::create(['name' => 'condicionista']);
+        $rolecondicionista = Role::create(['name' => 'Condicionista']);
 
         Permission::create(['name' => 'Ver Dashboard'])->syncRoles([$roleadmin]);
 

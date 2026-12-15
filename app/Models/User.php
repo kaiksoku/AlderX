@@ -46,6 +46,14 @@ class User extends Authenticatable
     return $this->belongsTo(Recintos::class, 'recinto', 'reci_id');
     }
 
+    /**
+     * Los condicionistas quedan registrados como condicionista de sus propios movimientos
+     */
+    public function esCondicionista(): bool
+    {
+        return $this->hasRole('Condicionista');
+    }
+
 }
 
 

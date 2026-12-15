@@ -211,7 +211,12 @@ class SalidasController extends Controller
             }
 
             // Guardar movimiento usando el servicio
-            $resultado = $this->guardarService->guardar($request->validated());
+            // Un condicionista queda registrado como el condicionista de su propia salida
+            $datos = $request->validated();
+            if (auth()->user()->esCondicionista()) {
+                $datos['mov_condicionista'] = auth()->id();
+            }
+            $resultado = $this->guardarService->guardar($datos);
 
             // Redirección con mensaje de éxito
             return redirect()->route('salidas')

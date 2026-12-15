@@ -97,10 +97,10 @@
         <tbody>
             <tr>
                 <td class="izq">
-                    @include('operaciones.registros.eir-lado', ['m' => $salida, 'tipo' => 'SALIDA', 'boleta' => $boleta])
+                    @include('operaciones.registros.eir-lado', ['m' => $salida, 'tipo' => 'SALIDA', 'boleta' => $boleta, 'firma' => $firmaSalida])
                 </td>
                 <td class="der">
-                    @include('operaciones.registros.eir-lado', ['m' => $ingreso, 'tipo' => 'INGRESO', 'boleta' => $boleta])
+                    @include('operaciones.registros.eir-lado', ['m' => $ingreso, 'tipo' => 'INGRESO', 'boleta' => $boleta, 'firma' => $firmaIngreso])
                 </td>
             </tr>
         </tbody>

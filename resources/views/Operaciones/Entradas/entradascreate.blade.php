@@ -29,6 +29,16 @@
     input, textarea {
         text-transform: uppercase !important;
     }
+    /* Todo el formulario menos la boleta queda bloqueado hasta validar la boleta */
+    fieldset.bloqueo-boleta {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+    }
+    fieldset.bloqueo-boleta[disabled] {
+        opacity: .6;
+    }
 </style>
 
 {{-- ================= ALERTAS DE MENSAJES ================= --}}
@@ -102,23 +112,28 @@
                         >
                     </div>
                     <div class="col-md-3 text-left">
-                        <label>Fecha</label>
-                        <input type="date" class="form-control" name="mov_fecha" value="{{ old('mov_fecha', now()->format('Y-m-d')) }}" required>
+                        <fieldset class="bloqueo-boleta" disabled>
+                            <label>Fecha</label>
+                            <input type="date" class="form-control" name="mov_fecha" value="{{ old('mov_fecha', now()->format('Y-m-d')) }}" required>
+                        </fieldset>
                     </div>
                     <div class="col-md-3 text-left">
-                        <label>Hora</label>
-                        <input
-                            type="text"
-                            id="hora"
-                            name="mov_hora"
-                            class="form-control"
-                            placeholder="HH:mm (24h)"
-                            maxlength="5"
-                            value="{{ old('mov_hora') }}"
-                        />
+                        <fieldset class="bloqueo-boleta" disabled>
+                            <label>Hora</label>
+                            <input
+                                type="text"
+                                id="hora"
+                                name="mov_hora"
+                                class="form-control"
+                                placeholder="HH:mm (24h)"
+                                maxlength="5"
+                                value="{{ old('mov_hora') }}"
+                            />
+                        </fieldset>
                     </div>
                 </div>
 
+                <fieldset class="bloqueo-boleta" disabled>
                 <div class="row mt-2">
                     <div class="col-md-4">
                         <label>Cabezal</label>
@@ -157,8 +172,10 @@
                         >
                     </div>
                 </div>
+                </fieldset>
             </div>
             {{-- ================= BLOQUE PRINCIPAL ================= --}}
+            <fieldset class="bloqueo-boleta" disabled>
             <div class="row">
 
                 {{-- ===== COLUMNA IZQUIERDA ===== --}}
@@ -245,13 +262,7 @@
                     <br>
                     <div class="form-section">
                         <h6>Interchange</h6>
-                        <label>Condicionista</label>
-                        <select class="form-control" name="mov_condicionista" required>
-                            <option value="">Seleccione un condicionista</option>
-                            @foreach($users as $id => $name)
-                                <option value="{{ $id }}" {{ (string) old('mov_condicionista') === (string) $id ? 'selected' : '' }}>{{ $name }}</option>
-                            @endforeach
-                        </select>
+                        @include('Operaciones._campo-condicionista')
                         <label>Digitador</label><input class="form-control" type="hidden" name="mov_digitador" value="{{ auth()->user()->id }}" readonly><input class="form-control" value="{{ auth()->user()->name ?? '' }}" readonly disabled>
                         <label>Movimiento</label><input value="Ingreso" class="form-control" name="mov_movimiento" readonly />
                         <div class="d-flex flex-wrap justify-content-center mt-3">
@@ -494,7 +505,7 @@
                             <div class="row">
                                 <div class="col-6">
                                     <label>Abastecimiento</label>
-                                    <input class="form-control" name="mov_comb_carga" data-opcional value="{{ old('mov_comb_carga') }}" readonly />
+                                    <input class="form-control" name="mov_comb_carga" data-opcional value="{{ old('mov_comb_carga') }}" />
                                 </div>
                                 <div class="col-6">
                                     <label>Nivel Ingreso</label>
@@ -527,7 +538,7 @@
                             <div class="row">
                                 <div class="col-6">
                                     <label>Abastecimiento</label>
-                                    <input class="form-control" name="mov_comb_carga_2" data-opcional value="{{ old('mov_comb_carga_2') }}" readonly />
+                                    <input class="form-control" name="mov_comb_carga_2" data-opcional value="{{ old('mov_comb_carga_2') }}" />
                                 </div>
                                 <div class="col-6">
                                     <label>Nivel Ingreso</label>
@@ -563,6 +574,7 @@
                 <h6>Observaciones</h6>
                 <textarea class="form-control" name="mov_observaciones" required>{{ old('mov_observaciones') }}</textarea>
             </div>
+            </fieldset>
 
         </div>
 
