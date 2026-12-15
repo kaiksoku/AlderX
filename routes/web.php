@@ -18,6 +18,7 @@ use App\Http\Controllers\ChassisController;
 use App\Http\Controllers\SalidasController;
 use App\Http\Controllers\EntradasController;
 use App\Http\Controllers\GensetController;
+use App\Http\Controllers\CabezalesController;
 use App\Http\Controllers\DepartamentosController;
 
 // Principal---------------------------------------------------------------------------------------------------------------------------------
@@ -68,7 +69,11 @@ Route::get('genset/edit/{id}', [GensetController::class, 'edit'])->middleware(['
 Route::put('genset/update/{genset}', [GensetController::class, 'update'])->middleware(['auth', 'can:Editar Genset'])->name('genset.actualizar');
 Route::delete('genset/destroy/{id}', [GensetController::class, 'destroy'])->middleware(['auth', 'can:Eliminar Genset'])->name('genset.destroy');
 
-// Módulo Salidas 
+// Módulo Cabezales (crear, editar y eliminar pendientes)
+Route::get('cabezales', [CabezalesController::class, 'show'])->middleware(['auth', 'can:Ver Cabezales'])->name('cabezales');
+Route::get('cabezales/exportar', [CabezalesController::class, 'exportar'])->middleware(['auth', 'can:Ver Cabezales'])->name('cabezales.exportar');
+
+// Módulo Salidas
 Route::get('salidas', [SalidasController::class, 'show'])->middleware(['auth', 'can:Crear Salidas'])->name('salidas');
 Route::post('salidas', [SalidasController::class, 'store'])->middleware(['auth', 'can:Crear Salidas'])->name('salidas.store');
 Route::get('ajax/validar-chassis', [SalidasController::class, 'validarChassis'])->middleware(['auth', 'can:Crear Salidas'])->name('validarchassis');

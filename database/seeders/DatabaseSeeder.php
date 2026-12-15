@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
         $this->call(UserSeeder::class);
         $this->call(ChassisSeeder::class);
         $this->call(GensetSeeder::class);
+        $this->call(CabezalesSeeder::class);
 
 
         // \App\Models\User::factory(10)->create();

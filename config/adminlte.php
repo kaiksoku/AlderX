@@ -366,11 +366,30 @@ return [
             'icon' => 'fas fa-receipt',
             'can' => 'Ver Cobros',
         ],
+        [
+            'text' => 'Cabezales',
+            'icon' => 'fas fa-truck-moving',
+            'can' => 'Ver Cabezales',
+            'submenu' => [
+                [
+                    'text' => 'Listado de Cabezales',
+                    'url' => 'cabezales',
+                    'icon' => 'fas fa-list',
+                    'can' => 'Ver Cabezales',
+                ],
+                [
+                    'text' => 'Movimiento de Cabezales',
+                    'url' => '#',
+                    'icon' => 'fas fa-exchange-alt',
+                    'can' => 'Ver Cabezales',
+                ],
+            ],
+        ],
          ['header' => 'INVENTARIO'],
         [
             'text' => 'Equipos',
             'icon' => 'fas fa-fw fa-share',
-            'can' => ['Ver Chassis', 'Ver Genset', 'Ver Cabezales'],
+            'can' => ['Ver Chassis', 'Ver Genset'],
             'submenu' => [
                 [
                     'text' => 'Chassis',
@@ -384,11 +403,6 @@ return [
                     'url' => 'genset',
                     'icon' => 'fas fa-train',
                     'can' => 'Ver Genset',
-                ],
-                [
-                    'text' => 'Cabezales',
-                    'url' => '#',
-                    'can' => 'Ver Cabezales',
                 ],
                 [
                     'text' => 'Contenedores',
