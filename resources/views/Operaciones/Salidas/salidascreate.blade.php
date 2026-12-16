@@ -128,7 +128,7 @@
                                 style="text-transform: uppercase;" />
                     </div>
                     <div class="col-md-4">
-                        <label>Placa Cabezal</label>
+                        <label>Placa Cabezal</label><small id="placa-cabezal-feedback" style="font-size:10px;"></small>
                         <input 
                             id="placa_cabezal"
                             name="mov_placa_cabezal"

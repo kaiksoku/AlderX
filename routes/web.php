@@ -78,6 +78,7 @@ Route::get('salidas', [SalidasController::class, 'show'])->middleware(['auth', '
 Route::post('salidas', [SalidasController::class, 'store'])->middleware(['auth', 'can:Crear Salidas'])->name('salidas.store');
 Route::get('ajax/validar-chassis', [SalidasController::class, 'validarChassis'])->middleware(['auth', 'can:Crear Salidas'])->name('validarchassis');
 Route::get('ajax/validar-cabezal', [SalidasController::class, 'validarCabezal'])->middleware(['auth', 'can:Crear Salidas'])->name('validarcabezal');
+Route::get('ajax/validar-placa-agregado', [SalidasController::class, 'validarPlacaAgregado'])->middleware(['auth', 'can:Crear Salidas'])->name('validarplacaagregado');
 Route::get('ajax/validar-genset', [SalidasController::class, 'validarGenset'])->middleware(['auth', 'can:Crear Salidas'])->name('validargenset');
 Route::get('ajax/obtener-ultimo-ingreso-chassis', [SalidasController::class, 'obtenerUltimoIngresoChassis'])->middleware(['auth', 'can:Crear Salidas'])->name('obtener-ultimo-ingreso-chassis');
 

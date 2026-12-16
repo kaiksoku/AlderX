@@ -96,6 +96,29 @@ class SalidasController extends Controller
     }
 
     /**
+     * Validar que la placa escrita para un AGREGADO no sea la de un cabezal registrado
+     */
+    public function validarPlacaAgregado(Request $request)
+    {
+        $request->validate([
+            'placa' => ['required', 'regex:/^C-[0-9]{3}[A-Z]{3}$/']
+        ]);
+
+        $cabezal = Cabezal::where('cab_placas', $request->placa)->first();
+
+        if ($cabezal) {
+            return response()->json([
+                'status' => 'es_cabezal',
+                'codigo' => 'CA' . $cabezal->cab_numero
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'libre'
+        ]);
+    }
+
+    /**
      * Validar que el GENSET existe y está disponible
      */
     public function validarGenset(Request $request)

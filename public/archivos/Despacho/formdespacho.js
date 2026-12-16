@@ -262,6 +262,58 @@ document.addEventListener('DOMContentLoaded', function () {
         inputPlacaCabezal.readOnly = false;
     }
 
+    // ---- Placa de un AGREGADO: no puede ser la de un cabezal registrado ----
+
+    const feedbackPlacaCabezal = document.getElementById('placa-cabezal-feedback');
+    let esAgregado = false;
+    let placaEsDeCabezal = false;
+    let placaCabezalTimeout;
+    let versionPlacaCabezal = 0;
+
+    function limpiarValidacionPlaca() {
+        versionPlacaCabezal++;
+        placaEsDeCabezal = false;
+        feedbackPlacaCabezal.textContent = '';
+    }
+
+    function validarPlacaAgregado() {
+
+        clearTimeout(placaCabezalTimeout);
+        limpiarValidacionPlaca();
+        const version = versionPlacaCabezal;
+        const placa = inputPlacaCabezal.value.trim().toUpperCase();
+
+        if (!esAgregado || !/^C-\d{3}[A-Z]{3}$/.test(placa)) return;
+
+        fetch(`/ajax/validar-placa-agregado?placa=${encodeURIComponent(placa)}`)
+            .then(res => {
+                if (!res.ok) throw new Error('Error al validar la placa');
+                return res.json();
+            })
+            .then(data => {
+                if (version !== versionPlacaCabezal) return;
+
+                if (data.status === 'es_cabezal') {
+                    placaEsDeCabezal = true;
+                    feedbackPlacaCabezal.textContent = `✖ Es la placa del cabezal ${data.codigo}; escríbalo como ${data.codigo}`;
+                    feedbackPlacaCabezal.style.color = 'red';
+                }
+            })
+            .catch(() => {
+                // Si falla la consulta, el servidor vuelve a validar al guardar
+            });
+    }
+
+    inputPlacaCabezal.addEventListener('input', function () {
+        limpiarValidacionPlaca();
+        clearTimeout(placaCabezalTimeout);
+        if (esAgregado && this.value.length >= 8) {
+            placaCabezalTimeout = setTimeout(validarPlacaAgregado, 300);
+        }
+    });
+
+    inputPlacaCabezal.addEventListener('blur', validarPlacaAgregado);
+
     function validarCabezal() {
 
         clearTimeout(cabezalTimeout);
@@ -279,8 +331,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (valor === 'AGREGADO') {
             cabezalValido = true;
+            esAgregado = true;
             liberarPlacaCabezal();
             mostrarFeedbackCabezal('✔ Agregado: escriba la placa', 'green');
+            validarPlacaAgregado();
             return;
         }
 
@@ -341,6 +395,8 @@ document.addEventListener('DOMContentLoaded', function () {
         ultimoCabezalValidado = null;
         versionCabezal++;
         cabezalValido = false;
+        esAgregado = false;
+        limpiarValidacionPlaca();
         mostrarFeedbackCabezal('', '');
         liberarPlacaCabezal();
 
@@ -361,6 +417,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     inputCabezal.form.addEventListener('submit', function (e) {
+        if (esAgregado && placaEsDeCabezal) {
+            e.preventDefault();
+            inputPlacaCabezal.focus();
+            return;
+        }
+
         if (!cabezalValido) {
             e.preventDefault();
             if (!feedbackCabezal.textContent) {

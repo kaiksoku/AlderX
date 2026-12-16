@@ -236,6 +236,14 @@ class SalidaFormRequestTest extends TestCase
             ->assertOk()->assertJson(['status' => 'no_existe']);
     }
 
+    public function test_valida_placa_de_agregado_por_ajax(): void
+    {
+        $this->get('/ajax/validar-placa-agregado?placa=C-939BFS')
+            ->assertOk()->assertJson(['status' => 'es_cabezal', 'codigo' => 'CA0093']);
+        $this->get('/ajax/validar-placa-agregado?placa=C-111AAA')
+            ->assertOk()->assertJson(['status' => 'libre']);
+    }
+
     public function test_cabezal_registrado_toma_la_placa_de_la_base_de_datos(): void
     {
         $datos = array_merge($this->datosSalida(1), ['mov_cabezal' => 'ca0093', 'mov_placa_cabezal' => 'C-111AAA']);
@@ -262,7 +270,7 @@ class SalidaFormRequestTest extends TestCase
 
     public function test_agregado_no_puede_usar_la_placa_de_un_cabezal_registrado(): void
     {
-        $datos = array_merge($this->datosSalida(1), ['mov_cabezal' => 'AGREGADO', 'mov_placa_cabezal' => 'c-939bfs']);
+        $datos = array_merge($this->datosSalida(1), ['mov_cabezal' => 'AGREGADO', 'mov_placa_cabezal' => 'C-939BFS']);
 
         $this->from('/salidas')->post('/salidas', $datos)
             ->assertRedirect('/salidas')
