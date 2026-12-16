@@ -224,6 +224,8 @@ class StoreMovimientoSalidaRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
+            $this->validarPlacaDeAgregado($validator);
+
             if ($validator->errors()->has('mov_cabezal')
                 || !preg_match(Cabezal::FORMATO_FORMULARIO, (string) $this->input('mov_cabezal'))) {
                 return;
@@ -237,6 +239,25 @@ class StoreMovimientoSalidaRequest extends FormRequest
                 $validator->errors()->add('mov_cabezal', 'El cabezal está en taller');
             }
         });
+    }
+
+    /**
+     * Un AGREGADO no puede llevar la placa de un cabezal propio: debe escribirse como CAxxxx.
+     */
+    private function validarPlacaDeAgregado(Validator $validator): void
+    {
+        if ($this->input('mov_cabezal') !== 'AGREGADO' || $validator->errors()->has('mov_placa_cabezal')) {
+            return;
+        }
+
+        $propio = Cabezal::where('cab_placas', strtoupper(trim((string) $this->input('mov_placa_cabezal'))))->first();
+
+        if ($propio) {
+            $validator->errors()->add(
+                'mov_placa_cabezal',
+                "La placa {$propio->cab_placas} pertenece al cabezal CA{$propio->cab_numero}; escríbalo como CA{$propio->cab_numero} en lugar de AGREGADO"
+            );
+        }
     }
 
     /**

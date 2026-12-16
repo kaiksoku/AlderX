@@ -260,6 +260,17 @@ class SalidaFormRequestTest extends TestCase
         $this->assertSame('C-111AAA', $movimiento->mov_placacabezal);
     }
 
+    public function test_agregado_no_puede_usar_la_placa_de_un_cabezal_registrado(): void
+    {
+        $datos = array_merge($this->datosSalida(1), ['mov_cabezal' => 'AGREGADO', 'mov_placa_cabezal' => 'c-939bfs']);
+
+        $this->from('/salidas')->post('/salidas', $datos)
+            ->assertRedirect('/salidas')
+            ->assertSessionHasErrors(['mov_placa_cabezal' => 'La placa C-939BFS pertenece al cabezal CA0093; escríbalo como CA0093 en lugar de AGREGADO']);
+
+        $this->assertSame(0, DB::table('movimientos')->count());
+    }
+
     /**
      * @dataProvider cabezalesInvalidos
      */
