@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Cabezal;
 use App\Models\Chassis;
 use App\Rules\FirmaPiloto;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreMovimientoSalidaRequest extends FormRequest
 {
@@ -22,10 +24,32 @@ class StoreMovimientoSalidaRequest extends FormRequest
     }
 
     /**
+     * Cabezal de la base de datos al que apunta el código escrito (CA0093), si tiene ese formato
+     */
+    private function cabezalRegistrado(): ?Cabezal
+    {
+        $codigo = (string) $this->input('mov_cabezal');
+
+        return preg_match(Cabezal::FORMATO_FORMULARIO, $codigo)
+            ? Cabezal::porCodigo($codigo)->first()
+            : null;
+    }
+
+    /**
      * Prepare the data for validation.
      */
     protected function prepareForValidation(): void
     {
+        $this->merge(['mov_cabezal' => strtoupper(trim((string) $this->input('mov_cabezal')))]);
+
+        // La placa y el id de un cabezal registrado siempre se toman de la base de datos;
+        // con AGREGADO no hay id y la placa es la escrita a mano
+        $cabezal = $this->cabezalRegistrado();
+        $this->merge(['mov_cabezal_id' => $cabezal?->cab_id]);
+        if ($cabezal) {
+            $this->merge(['mov_placa_cabezal' => $cabezal->cab_placas]);
+        }
+
         // Un chassis de 2 ejes solo tiene 8 llantas: se ignoran las llantas 9-12 que lleguen
         if (! $this->chassisTresEjes()) {
             $vacias = [];
@@ -72,7 +96,8 @@ class StoreMovimientoSalidaRequest extends FormRequest
             // Datos generales
             'mov_fecha' => 'required|date',
             'mov_hora' => 'nullable|date_format:H:i',
-            'mov_cabezal' => 'required|string|max:255',
+            'mov_cabezal' => ['required', 'string', 'regex:/^(AGREGADO|CA[0-9]{4})$/'],
+            'mov_cabezal_id' => 'nullable|integer',
             'mov_placa_cabezal' => 'required|string|max:8|regex:/^C-[0-9]{3}[A-Z]{3}$/',
             'mov_kilometraje' => 'nullable|integer|min:0',
 
@@ -194,6 +219,27 @@ class StoreMovimientoSalidaRequest extends FormRequest
     }
 
     /**
+     * Un cabezal escrito como CA0093 debe existir y no estar en taller.
+     */
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            if ($validator->errors()->has('mov_cabezal')
+                || !preg_match(Cabezal::FORMATO_FORMULARIO, (string) $this->input('mov_cabezal'))) {
+                return;
+            }
+
+            $cabezal = $this->cabezalRegistrado();
+
+            if (!$cabezal) {
+                $validator->errors()->add('mov_cabezal', 'El cabezal no existe en el sistema');
+            } elseif ($cabezal->cab_estado === 'Taller') {
+                $validator->errors()->add('mov_cabezal', 'El cabezal está en taller');
+            }
+        });
+    }
+
+    /**
      * Get custom messages for validator errors.
      */
     public function messages(): array
@@ -201,6 +247,7 @@ class StoreMovimientoSalidaRequest extends FormRequest
         return [
             'mov_fecha.required' => 'La fecha es requerida',
             'mov_cabezal.required' => 'El cabezal es requerido',
+            'mov_cabezal.regex' => 'El cabezal debe escribirse como CA0093 o la palabra AGREGADO',
             'mov_placa_cabezal.required' => 'La placa del cabezal es requerida',
             'mov_placa_cabezal.regex' => 'El formato de placa debe ser C-123ABC',
             'mov_contenido.required' => 'El contenido del contenedor es requerido',

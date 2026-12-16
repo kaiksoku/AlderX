@@ -20,6 +20,9 @@ class Cabezal extends Model
     // Valor que representa los registros sin dato (NULL) en los filtros
     public const VACIO = '__vacio__';
 
+    // Formato con que se escribe un cabezal en el formulario de salidas: CA + número de 4 dígitos
+    public const FORMATO_FORMULARIO = '/^CA[0-9]{4}$/';
+
     protected $table = 'cabezales';
 
     protected $primaryKey = 'cab_id';
@@ -36,6 +39,14 @@ class Cabezal extends Model
     protected $casts = [
         'cab_ejes' => 'integer',
     ];
+
+    /**
+     * Busca por el código del formulario (CA0093 → cab_numero 0093)
+     */
+    public function scopePorCodigo(Builder $query, string $codigo): Builder
+    {
+        return $query->where('cab_numero', substr($codigo, 2));
+    }
 
     /**
      * Aplica filtros tipo Excel: por cada columna, los valores seleccionados.

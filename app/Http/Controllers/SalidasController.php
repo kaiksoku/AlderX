@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Cabezal;
 use App\Models\Chassis;
 use App\Models\Genset;
 use App\Models\User;
@@ -62,6 +63,35 @@ class SalidasController extends Controller
             'tipo'   => $chassis->chass_ejes . 'x' . $chassis->chass_medida,
             'ejes'   => (int) $chassis->chass_ejes,
             'id'     => $chassis->chass_id
+        ]);
+    }
+
+    /**
+     * Validar que el CABEZAL (formato CA0093) existe y está disponible
+     */
+    public function validarCabezal(Request $request)
+    {
+        $request->validate([
+            'cabezal' => ['required', 'regex:' . Cabezal::FORMATO_FORMULARIO]
+        ]);
+
+        $cabezal = Cabezal::porCodigo($request->cabezal)->first();
+
+        if (!$cabezal) {
+            return response()->json([
+                'status' => 'no_existe'
+            ]);
+        }
+
+        if ($cabezal->cab_estado === 'Taller') {
+            return response()->json([
+                'status' => 'taller'
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'valido',
+            'placa'  => $cabezal->cab_placas
         ]);
     }
 

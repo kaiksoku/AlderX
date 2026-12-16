@@ -114,12 +114,16 @@
 
                 <div class="row mt-2">
                     <div class="col-md-4">
-                        <label>Cabezal</label>
+                        <label>Cabezal</label><small id="cabezal-feedback" style="font-size:10px;"></small>
                         <input class="form-control"
+                                id="cabezal"
                                 name="mov_cabezal"
                                 required
-                                pattern="(\d+|AGREGADO)"
-                                title="Ingrese solo números o la palabra AGREGADO"
+                                maxlength="8"
+                                autocomplete="off"
+                                pattern="(AGREGADO|CA[0-9]{4})"
+                                title="Ingrese el cabezal como CA0093 o la palabra AGREGADO"
+                                placeholder="CA0093 o AGREGADO"
                                 value="{{ old('mov_cabezal') }}"
                                 style="text-transform: uppercase;" />
                     </div>

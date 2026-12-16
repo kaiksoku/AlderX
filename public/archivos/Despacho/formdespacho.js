@@ -238,6 +238,146 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // ================= Validación automática de cabezal =================
+
+    const inputCabezal = document.getElementById('cabezal');
+    const feedbackCabezal = document.getElementById('cabezal-feedback');
+    const inputPlacaCabezal = document.getElementById('placa_cabezal');
+
+    let cabezalTimeout;
+    let cabezalValido = false;
+    let ultimoCabezalValidado = null;
+    let versionCabezal = 0;
+    // La placa viene de la base de datos (solo lectura) o se escribe a mano (AGREGADO)
+    let placaAutomatica = false;
+
+    function mostrarFeedbackCabezal(texto, color) {
+        feedbackCabezal.textContent = texto;
+        feedbackCabezal.style.color = color;
+    }
+
+    function liberarPlacaCabezal() {
+        if (placaAutomatica) inputPlacaCabezal.value = '';
+        placaAutomatica = false;
+        inputPlacaCabezal.readOnly = false;
+    }
+
+    function validarCabezal() {
+
+        clearTimeout(cabezalTimeout);
+        const valor = inputCabezal.value.trim();
+
+        if (valor === ultimoCabezalValidado) return;
+        ultimoCabezalValidado = valor;
+        const version = versionCabezal;
+
+        if (valor === '') {
+            cabezalValido = false;
+            mostrarFeedbackCabezal('', '');
+            return;
+        }
+
+        if (valor === 'AGREGADO') {
+            cabezalValido = true;
+            liberarPlacaCabezal();
+            mostrarFeedbackCabezal('✔ Agregado: escriba la placa', 'green');
+            return;
+        }
+
+        if (!/^CA\d{4}$/.test(valor)) {
+            cabezalValido = false;
+            liberarPlacaCabezal();
+            mostrarFeedbackCabezal('✖ Escriba el cabezal como CA0093 o AGREGADO', 'red');
+            return;
+        }
+
+        fetch(`/ajax/validar-cabezal?cabezal=${encodeURIComponent(valor)}`)
+            .then(res => {
+                if (!res.ok) throw new Error('Error al validar el cabezal');
+                return res.json();
+            })
+            .then(data => {
+
+                if (version !== versionCabezal) return;
+
+                switch (data.status) {
+
+                    case 'valido':
+                        mostrarFeedbackCabezal('✔ Cabezal válido', 'green');
+                        inputPlacaCabezal.value = data.placa ?? '';
+                        inputPlacaCabezal.readOnly = true;
+                        placaAutomatica = true;
+                        cabezalValido = true;
+                    break;
+
+                    case 'taller':
+                        mostrarFeedbackCabezal('⚠ Cabezal en taller', 'orange');
+                        liberarPlacaCabezal();
+                        cabezalValido = false;
+                    break;
+
+                    case 'no_existe':
+                        mostrarFeedbackCabezal('✖ Cabezal no existe', 'red');
+                        liberarPlacaCabezal();
+                        cabezalValido = false;
+                    break;
+
+                    default:
+                        throw new Error('Respuesta inesperada al validar el cabezal');
+                }
+            })
+            .catch(() => {
+                if (version !== versionCabezal) return;
+                ultimoCabezalValidado = null;
+                cabezalValido = false;
+                liberarPlacaCabezal();
+                mostrarFeedbackCabezal('⚠ Error al validar el cabezal; inténtalo de nuevo', 'red');
+            });
+    }
+
+    inputCabezal.addEventListener('input', function () {
+
+        this.value = this.value.toUpperCase();
+        ultimoCabezalValidado = null;
+        versionCabezal++;
+        cabezalValido = false;
+        mostrarFeedbackCabezal('', '');
+        liberarPlacaCabezal();
+
+        clearTimeout(cabezalTimeout);
+        // El texto parcial (CA00, AGRE...) se valida al terminar de escribir o al salir del campo
+        if (/^(AGREGADO|CA\d{4})$/.test(this.value)) {
+            cabezalTimeout = setTimeout(validarCabezal, 300);
+        }
+    });
+
+    inputCabezal.addEventListener('blur', validarCabezal);
+
+    inputCabezal.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            validarCabezal();
+        }
+    });
+
+    inputCabezal.form.addEventListener('submit', function (e) {
+        if (!cabezalValido) {
+            e.preventDefault();
+            if (!feedbackCabezal.textContent) {
+                validarCabezal();
+            }
+            if (!feedbackCabezal.textContent) {
+                mostrarFeedbackCabezal('⚠ Valida el cabezal antes de guardar', 'red');
+            }
+            inputCabezal.focus();
+        }
+    });
+
+    // Al volver con old() tras un error de validación se vuelve a validar el cabezal
+    if (inputCabezal.value.trim() !== '') {
+        validarCabezal();
+    }
+
     const llantasModal = document.getElementById('llantasModal');
     let primerCampoInvalido = null;
 

@@ -219,6 +219,7 @@ class GuardarMovimientoSalidaService
 
             // Cabezal
             'mov_cabezal' => $datos['mov_cabezal'] ?? null,
+            'mov_cabezal_id' => $datos['mov_cabezal_id'] ?? null,
             'mov_placacabezal' => $datos['mov_placa_cabezal'] ?? null,
             'mov_kilometraje' => $datos['mov_kilometraje'] ?? null,
 

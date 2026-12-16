@@ -34,6 +34,7 @@ class Movimiento extends Model
 
         // Cabezal
         'mov_cabezal',
+        'mov_cabezal_id',
         'mov_placacabezal',
         'mov_kilometraje',
 
@@ -179,6 +180,11 @@ class Movimiento extends Model
     public function chassis()
     {
         return $this->belongsTo(Chassis::class, 'mov_chassis', 'chass_id');
+    }
+
+    public function cabezal()
+    {
+        return $this->belongsTo(Cabezal::class, 'mov_cabezal_id', 'cab_id');
     }
 
     public function genset1()

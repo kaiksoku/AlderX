@@ -41,6 +41,12 @@ class SalidaFormRequestTest extends TestCase
             $table->string('chass_estado');
             $table->unsignedTinyInteger('chass_ejes')->nullable();
         });
+        Schema::create('cabezales', function (Blueprint $table) {
+            $table->id('cab_id');
+            $table->string('cab_numero');
+            $table->string('cab_placas');
+            $table->string('cab_estado');
+        });
         Schema::create('genset', function (Blueprint $table) {
             $table->id('gen_id');
             $table->string('gen_numero');
@@ -72,6 +78,10 @@ class SalidaFormRequestTest extends TestCase
 
         DB::table('users')->insert([['id' => 1], ['id' => 2]]);
         DB::table('chassis')->insert(['chass_id' => 1, 'chass_numero' => '1240', 'chass_estado' => 'Disponible']);
+        DB::table('cabezales')->insert([
+            ['cab_numero' => '0093', 'cab_placas' => 'C-939BFS', 'cab_estado' => 'Disponible'],
+            ['cab_numero' => '0500', 'cab_placas' => 'C-500TAL', 'cab_estado' => 'Taller'],
+        ]);
         DB::table('genset')->insert([
             ['gen_id' => 1, 'gen_numero' => '1001', 'gen_estado' => 'disponible'],
             ['gen_id' => 2, 'gen_numero' => '1002', 'gen_estado' => 'disponible'],
@@ -197,7 +207,7 @@ class SalidaFormRequestTest extends TestCase
         $this->from('/salidas')->post('/salidas', $this->datosSalida($chassisId))
             ->assertRedirect('/salidas')
             ->assertSessionHasErrors(['mov_chassis' => $mensaje])
-            ->assertSessionHasInput('mov_cabezal', '123');
+            ->assertSessionHasInput('mov_cabezal', 'AGREGADO');
 
         $this->assertSame(count($movimientos), DB::table('movimientos')->count());
         $this->assertSame(0, DB::table('boleta_counters')->count());
@@ -213,6 +223,61 @@ class SalidaFormRequestTest extends TestCase
                 ['mov_tipomovimiento' => 'salida', 'mov_recinto' => 1],
             ], null, 1, 'El chassis no ha ingresado al recinto. El último movimiento registrado no es un ingreso.', 'no_es_ingreso'],
             'ingreso en otro recinto' => [[['mov_tipomovimiento' => 'ingreso', 'mov_recinto' => 2]], null, 1, 'El último ingreso del chassis fue en otro recinto, no en el actual.', 'ingreso_otro_recinto'],
+        ];
+    }
+
+    public function test_valida_cabezal_por_ajax(): void
+    {
+        $this->get('/ajax/validar-cabezal?cabezal=CA0093')
+            ->assertOk()->assertJson(['status' => 'valido', 'placa' => 'C-939BFS']);
+        $this->get('/ajax/validar-cabezal?cabezal=CA0500')
+            ->assertOk()->assertJson(['status' => 'taller']);
+        $this->get('/ajax/validar-cabezal?cabezal=CA9999')
+            ->assertOk()->assertJson(['status' => 'no_existe']);
+    }
+
+    public function test_cabezal_registrado_toma_la_placa_de_la_base_de_datos(): void
+    {
+        $datos = array_merge($this->datosSalida(1), ['mov_cabezal' => 'ca0093', 'mov_placa_cabezal' => 'C-111AAA']);
+
+        $this->post('/salidas', $datos)->assertSessionHasNoErrors();
+
+        $movimiento = DB::table('movimientos')->where('mov_tipomovimiento', 'salida')->first();
+        $this->assertSame('CA0093', $movimiento->mov_cabezal);
+        $this->assertEquals(1, $movimiento->mov_cabezal_id);
+        $this->assertSame('C-939BFS', $movimiento->mov_placacabezal);
+    }
+
+    public function test_agregado_acepta_placa_escrita_a_mano(): void
+    {
+        $datos = array_merge($this->datosSalida(1), ['mov_cabezal' => 'agregado', 'mov_placa_cabezal' => 'C-111AAA', 'mov_cabezal_id' => '1']);
+
+        $this->post('/salidas', $datos)->assertSessionHasNoErrors();
+
+        $movimiento = DB::table('movimientos')->where('mov_tipomovimiento', 'salida')->first();
+        $this->assertSame('AGREGADO', $movimiento->mov_cabezal);
+        $this->assertNull($movimiento->mov_cabezal_id);
+        $this->assertSame('C-111AAA', $movimiento->mov_placacabezal);
+    }
+
+    /**
+     * @dataProvider cabezalesInvalidos
+     */
+    public function test_rechaza_cabezal_invalido(string $cabezal, string $mensaje): void
+    {
+        $this->from('/salidas')->post('/salidas', array_merge($this->datosSalida(1), ['mov_cabezal' => $cabezal]))
+            ->assertRedirect('/salidas')
+            ->assertSessionHasErrors(['mov_cabezal' => $mensaje]);
+
+        $this->assertSame(0, DB::table('movimientos')->count());
+    }
+
+    public static function cabezalesInvalidos(): array
+    {
+        return [
+            'no existe' => ['CA9999', 'El cabezal no existe en el sistema'],
+            'en taller' => ['CA0500', 'El cabezal está en taller'],
+            'solo números' => ['0093', 'El cabezal debe escribirse como CA0093 o la palabra AGREGADO'],
         ];
     }
 
@@ -596,7 +661,7 @@ class SalidaFormRequestTest extends TestCase
             'sin_motor' => '1',
             'mov_fecha' => '2026-12-01',
             'mov_hora' => '10:30',
-            'mov_cabezal' => '123',
+            'mov_cabezal' => 'AGREGADO',
             'mov_placa_cabezal' => 'C-123ABC',
             'mov_contenido' => 'Carga',
             'mov_conductor' => 'Conductor',

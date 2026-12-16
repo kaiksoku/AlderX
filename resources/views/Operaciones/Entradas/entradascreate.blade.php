@@ -140,8 +140,8 @@
                         <input class="form-control"
                                 name="mov_cabezal"
                                 required
-                                pattern="(\d+|AGREGADO)"
-                                title="Ingrese solo números o la palabra AGREGADO"
+                                pattern="(\d+|AGREGADO|CA[0-9]{4})"
+                                title="Ingrese solo números, el formato CA0093 o la palabra AGREGADO"
                                 value="{{ old('mov_cabezal') }}"
                                 style="text-transform: uppercase;" />
                     </div>
