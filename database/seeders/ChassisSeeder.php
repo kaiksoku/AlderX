@@ -324,11 +324,12 @@ class ChassisSeeder extends Seeder
 
         foreach ($chassisData as $data) {
             Chassis::create([
-                'chass_numero' => $data['numero'],
-                'chass_placa'  => $data['placa'],
-                'chass_ejes'   => $data['ejes'],
-                'chass_medida' => $data['medida'],
-                'chass_estado' => $data['estado'],
+                'chass_numero'   => 'CH' . $data['numero'],
+                'chass_arrastre' => 'CH',
+                'chass_placa'    => $data['placa'],
+                'chass_ejes'     => $data['ejes'],
+                'chass_medida'   => $data['medida'],
+                'chass_estado'   => $data['estado'],
             ]);
         }
     }

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Models\Chassis;
 
 class ValidacionChassis extends FormRequest
 {
@@ -13,6 +14,20 @@ class ValidacionChassis extends FormRequest
     public function authorize(): bool
     {
         return true; // luego puedes validar permisos si quieres
+    }
+
+    /**
+     * El formulario envía solo los 4 dígitos; el código completo (CH1001) se arma
+     * con el prefijo del equipo: CH al registrar, el propio al editar.
+     */
+    protected function prepareForValidation(): void
+    {
+        $arrastre = $this->route('chassis')?->chass_arrastre ?? 'CH';
+
+        $this->merge([
+            'chass_arrastre' => $arrastre,
+            'chass_numero' => $arrastre . $this->input('chass_digitos'),
+        ]);
     }
 
     /**
@@ -26,9 +41,17 @@ class ValidacionChassis extends FormRequest
 
         return [
 
-            'chass_numero' => [
+            'chass_digitos' => [
                 'required',
-                'digits:4',
+                'digits:4'
+            ],
+
+            'chass_arrastre' => [
+                'required',
+                Rule::in(array_keys(Chassis::ARRASTRES))
+            ],
+
+            'chass_numero' => [
                 Rule::unique('chassis', 'chass_numero')->ignore($idActual, 'chass_id')
             ],
 
@@ -48,7 +71,7 @@ class ValidacionChassis extends FormRequest
             'chass_medida' => [
                 'required',
                 'integer',
-                'in:20,40'
+                'digits:2'
             ],
 
             'chass_tipo' => [
@@ -75,15 +98,15 @@ class ValidacionChassis extends FormRequest
     public function messages(): array
     {
         return [
-            'chass_numero.required' => 'El número de chassis es obligatorio.',
-            'chass_numero.digits' => 'El número de chassis debe tener 4 dígitos.',
+            'chass_digitos.required' => 'El número de chassis es obligatorio.',
+            'chass_digitos.digits' => 'El número de chassis debe tener 4 dígitos.',
             'chass_numero.unique' => 'Este chassis ya está registrado.',
 
             'chass_placa.required' => 'La placa es obligatoria.',
             'chass_placa.unique' => 'Esta placa ya está registrada.',
 
             'chass_ejes.in' => 'Los ejes solo pueden ser 2 o 3.',
-            'chass_medida.in' => 'La medida solo puede ser 20 o 40.',
+            'chass_medida.digits' => 'La medida debe tener 2 dígitos.',
             'chass_tipo.in' => 'El tipo solo puede ser Ganzo, Plano o Buchaca.',
             'chass_categoria.in' => 'La categoría solo puede ser Madre, Normal o Extensible.',
             'chass_estado.in' => 'El estado solo puede ser Disponible o Taller.',

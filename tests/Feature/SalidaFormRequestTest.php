@@ -77,7 +77,7 @@ class SalidaFormRequestTest extends TestCase
         });
 
         DB::table('users')->insert([['id' => 1], ['id' => 2]]);
-        DB::table('chassis')->insert(['chass_id' => 1, 'chass_numero' => '1240', 'chass_estado' => 'Disponible']);
+        DB::table('chassis')->insert(['chass_id' => 1, 'chass_numero' => 'CH1240', 'chass_estado' => 'Disponible']);
         DB::table('cabezales')->insert([
             ['cab_numero' => '0093', 'cab_placas' => 'C-939BFS', 'cab_estado' => 'Disponible'],
             ['cab_numero' => '0500', 'cab_placas' => 'C-500TAL', 'cab_estado' => 'Taller'],
@@ -200,7 +200,7 @@ class SalidaFormRequestTest extends TestCase
         }
 
         if ($estadoIngreso !== null) {
-            $this->get('/ajax/obtener-ultimo-ingreso-chassis?chass_numero=1240')
+            $this->get('/ajax/obtener-ultimo-ingreso-chassis?chass_numero=CH1240')
                 ->assertOk()->assertJson(['status' => $estadoIngreso, 'mensaje' => $mensaje]);
         }
 
@@ -304,7 +304,7 @@ class SalidaFormRequestTest extends TestCase
     {
         DB::table('movimientos')->insert(['mov_chassis' => 2, 'mov_tipomovimiento' => 'salida', 'mov_recinto' => 1]);
 
-        $this->get('/ajax/obtener-ultimo-ingreso-chassis?chass_numero=1240')
+        $this->get('/ajax/obtener-ultimo-ingreso-chassis?chass_numero=CH1240')
             ->assertOk()->assertJson(['status' => 'sin_movimientos']);
 
         $this->post('/salidas', $this->datosSalida(1))
@@ -325,7 +325,7 @@ class SalidaFormRequestTest extends TestCase
     {
         DB::table('movimientos')->insert(['mov_chassis' => 1, 'mov_tipomovimiento' => 'ingreso', 'mov_recinto' => 1]);
 
-        $this->get('/ajax/obtener-ultimo-ingreso-chassis?chass_numero=1240')
+        $this->get('/ajax/obtener-ultimo-ingreso-chassis?chass_numero=CH1240')
             ->assertOk()->assertJson(['status' => 'valido']);
 
         $this->post('/salidas', $this->datosSalida(1))
@@ -582,7 +582,7 @@ class SalidaFormRequestTest extends TestCase
     public function test_llantas_9_a_12_solo_son_obligatorias_en_chassis_de_3_ejes(): void
     {
         DB::table('chassis')->where('chass_id', 1)->update(['chass_ejes' => 2]);
-        DB::table('chassis')->insert(['chass_id' => 2, 'chass_numero' => '1241', 'chass_estado' => 'Disponible', 'chass_ejes' => 3]);
+        DB::table('chassis')->insert(['chass_id' => 2, 'chass_numero' => 'CH1241', 'chass_estado' => 'Disponible', 'chass_ejes' => 3]);
 
         $this->from('/salidas')->post('/salidas', $this->datosSalida(1) + ['mov_llanta9_1' => '5', 'mov_llanta9_3' => 'Marca'])
             ->assertSessionHasNoErrors();
@@ -623,7 +623,16 @@ class SalidaFormRequestTest extends TestCase
     public function test_valida_chassis_devuelve_los_ejes(): void
     {
         DB::table('chassis')->where('chass_id', 1)->update(['chass_ejes' => 3]);
-        $this->get('/ajax/validar-chassis?chass_numero=1240')->assertJson(['status' => 'valido', 'ejes' => 3]);
+        $this->get('/ajax/validar-chassis?chass_numero=CH1240')->assertJson(['status' => 'valido', 'ejes' => 3]);
+    }
+
+    public function test_valida_chassis_exige_prefijo_y_cuatro_digitos(): void
+    {
+        foreach (['1240', 'XX1240', 'CH124', 'CH12400'] as $codigo) {
+            $this->getJson('/ajax/validar-chassis?chass_numero=' . $codigo)->assertStatus(422);
+        }
+
+        $this->get('/ajax/validar-chassis?chass_numero=FU1240')->assertJson(['status' => 'no_existe']);
     }
 
     private function datosConMotorValidos(bool $segundo = false): array

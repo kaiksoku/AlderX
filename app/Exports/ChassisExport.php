@@ -17,6 +17,7 @@ class ChassisExport extends MovimientosExport
     {
         return [
             ['Chassis', fn($c) => $c->chass_numero],
+            ['Tipo de arrastre', fn($c) => $c->nombreArrastre()],
             ['Placa', fn($c) => $c->chass_placa],
             ['Ejes', fn($c) => $c->chass_ejes],
             ['Medida', fn($c) => $c->chass_medida],

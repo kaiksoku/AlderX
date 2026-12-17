@@ -63,7 +63,7 @@ public function store(ValidacionChassis $request)
 {
     try {
 
-        $data = $request->validated();
+        $data = collect($request->validated())->except('chass_digitos')->all();
 
         Chassis::create($data);
 
@@ -109,7 +109,7 @@ public function update(ValidacionChassis $request, Chassis $chassis)
 {
     try {
 
-        $data = $request->validated();
+        $data = collect($request->validated())->except('chass_digitos')->all();
 
         $chassis->update($data);
 

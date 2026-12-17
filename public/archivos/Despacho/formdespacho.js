@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     input.addEventListener('input', function () {
 
-        this.value = this.value.replace(/\D/g, '');
+        this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
         ultimoChassisValidado = null;
         versionChassis++;
 
@@ -137,12 +137,23 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        // Equipo de arrastre: prefijo (CH, PL, DL, FU o PI) + 4 dígitos
+        if (!/^(CH|PL|DL|FU|PI)[0-9]{4}$/.test(valor)) {
+            if (valor.length >= 6) {
+                feedback.textContent = '✖ Use el prefijo y 4 dígitos: CH1001, PL0170, DL0021, FU0208 o PI0208';
+                feedback.style.color = 'red';
+            }
+            chassisValido = false;
+            actualizarEstadoBotonGuardar();
+            return;
+        }
+
         if (valor === ultimoChassisValidado) return;
 
         ultimoChassisValidado = valor;
         const version = versionChassis;
 
-        fetch(`/ajax/validar-chassis?chass_numero=${valor}`)
+        fetch(`/ajax/validar-chassis?chass_numero=${encodeURIComponent(valor)}`)
             .then(res => res.json())
             .then(data => {
 
@@ -152,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     case 'valido':
 
-                        feedback.textContent = '✔ Chassis válido';
+                        feedback.textContent = '✔ Equipo válido';
                         feedback.style.color = 'green';
 
                         inputPlaca.value = data.placa ?? '';
@@ -177,7 +188,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     case 'taller':
 
-                        feedback.textContent = '⚠ Chassis en taller';
+                        feedback.textContent = '⚠ Equipo en taller';
                         feedback.style.color = 'orange';
 
                         inputPlaca.value = '';
@@ -191,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     case 'no_existe':
 
-                        feedback.textContent = '✖ Chassis no existe';
+                        feedback.textContent = '✖ Equipo no existe';
                         feedback.style.color = 'red';
 
                         inputPlaca.value = '';
@@ -232,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
     input.form.addEventListener('submit', function (e) {
         if (!chassisValido || !chassisPermiteSalida) {
             e.preventDefault();
-            feedback.textContent = '⚠ El chassis debe estar disponible y, si tiene movimientos, su último ingreso debe ser en este recinto';
+            feedback.textContent = '⚠ El equipo de arrastre debe estar disponible y, si tiene movimientos, su último ingreso debe ser en este recinto';
             feedback.style.color = 'red';
             input.focus();
         }

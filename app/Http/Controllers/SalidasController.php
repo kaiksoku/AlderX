@@ -40,7 +40,7 @@ class SalidasController extends Controller
     public function validarChassis(Request $request)
     {
         $request->validate([
-            'chass_numero' => 'required|numeric'
+            'chass_numero' => ['required', 'regex:' . Chassis::FORMATO_FORMULARIO]
         ]);
 
         $chassis = Chassis::where('chass_numero', $request->chass_numero)->first();
@@ -190,7 +190,7 @@ class SalidasController extends Controller
     public function obtenerUltimoIngresoChassis(Request $request)
     {
         $request->validate([
-            'chass_numero' => 'required|numeric'
+            'chass_numero' => ['required', 'regex:' . Chassis::FORMATO_FORMULARIO]
         ]);
 
         // Buscar el chassis por número para obtener su ID

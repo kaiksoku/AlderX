@@ -77,6 +77,7 @@
 @php
     $columnas = [
         'chass_numero' => 'Chassis',
+        'chass_arrastre' => 'Tipo de arrastre',
         'chass_placa' => 'Placa',
         'chass_ejes' => 'Ejes',
         'chass_medida' => 'Medida',
@@ -128,10 +129,10 @@
             {{-- HEADER --}}
             <div class="card-header">
     <div class="d-flex align-items-center justify-content-between w-100 chassis-barra">
-        <h3 class="card-title mb-0">Inventario de Chassis</h3>
+        <h3 class="card-title mb-0">Inventario de Equipos de Arrastre</h3>
 
         <div class="d-flex align-items-center chassis-acciones">
-            <small class="text-muted mr-3">{{ $chassis->total() }} chassis</small>
+            <small class="text-muted mr-3">{{ $chassis->total() }} equipos</small>
 
             @if($hayFiltros)
                 <a href="{{ route('chassis') }}" class="btn btn-outline-secondary btn-sm mr-2">
@@ -240,8 +241,7 @@
                                                         <input type="checkbox" form="form-filtros" name="{{ $columna }}[]"
                                                                value="{{ $valor }}"
                                                                {{ in_array((string) $valor, $seleccion, true) ? 'checked' : '' }}>
-                                                        {{ $valor }}
-                                                    </label>
+                                                        {{ $columna === 'chass_arrastre' ? (\App\Models\Chassis::ARRASTRES[$valor] ?? $valor) : $valor }}
                                                 @endforeach
                                             </div>
 
@@ -262,6 +262,7 @@
     @foreach($chassis as $item)
         <tr>
             <td>{{ $item->chass_numero }}</td>
+            <td>{{ $item->nombreArrastre() }}</td>
             <td>{{ $item->chass_placa ?? '—' }}</td>
             <td>{{ $item->chass_ejes }}</td>
             <td>{{ $item->chass_medida }}</td>

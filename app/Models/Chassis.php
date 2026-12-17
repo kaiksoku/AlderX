@@ -13,6 +13,7 @@ class Chassis extends Model
     // Columnas filtrables desde el listado y usadas por la exportación a Excel
     public const FILTRABLES = [
         'chass_numero',
+        'chass_arrastre',
         'chass_placa',
         'chass_ejes',
         'chass_medida',
@@ -23,6 +24,18 @@ class Chassis extends Model
 
     // Valor que representa los registros sin dato (NULL) en los filtros
     public const VACIO = '__vacio__';
+
+    // Tipos de equipo de arrastre: prefijo del número => nombre
+    public const ARRASTRES = [
+        'CH' => 'Chassis',
+        'PL' => 'Plataforma',
+        'DL' => 'Dolly',
+        'FU' => 'Furgón',
+        'PI' => 'Pipa',
+    ];
+
+    // Formato con que se escribe un equipo de arrastre en el formulario de salidas: prefijo + número de 4 dígitos
+    public const FORMATO_FORMULARIO = '/^(CH|PL|DL|FU|PI)[0-9]{4}$/';
 
     // Nombre de la tabla
     protected $table = 'chassis';
@@ -39,6 +52,7 @@ class Chassis extends Model
     // Campos asignables en masa
     protected $fillable = [
         'chass_numero',
+        'chass_arrastre',
         'chass_placa',
         'chass_ejes',
         'chass_medida',
@@ -52,6 +66,12 @@ class Chassis extends Model
         'chass_ejes'    => 'integer',
         'chass_medida'  => 'integer',
     ];
+
+    // Tipo de arrastre escrito como palabra (CH → Chassis)
+    public function nombreArrastre(): string
+    {
+        return self::ARRASTRES[$this->chass_arrastre] ?? (string) $this->chass_arrastre;
+    }
 
     /*
     |--------------------------------------------------------------------------

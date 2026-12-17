@@ -213,14 +213,16 @@
                 <div class="col-md-4">
 
                     <div class="form-section">
-                        <h6>Chassis</h6>
-                        <label>Chassis</label><small id="chassis-feedback" style="font-size:10px;"></small>
+                        <h6>Equipo de arrastre</h6>
+                        <label>Equipo de arrastre</label><small id="chassis-feedback" style="font-size:10px;"></small>
                             <input
                                 type="text"
                                 id="chass_numero"
                                 class="form-control"
-                                inputmode="numeric"
-                                pattern="[0-9]*"
+                                maxlength="6"
+                                pattern="(CH|PL|DL|FU|PI)[0-9]{4}"
+                                title="Ingrese el equipo con su prefijo y 4 dígitos: CH1001, PL0170, DL0021, FU0208 o PI0208"
+                                placeholder="Ej: CH1001"
                                 autocomplete="off"
                                 required />
                             <input type="text" class="form-control" name="mov_chassis" id="mov_chassis_id" hidden />

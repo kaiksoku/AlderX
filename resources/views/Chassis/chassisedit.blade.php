@@ -73,15 +73,25 @@
 
                 <div class="row mb-3">
                     <div class="col-md-6">
-                        <label for="chass_numero" class="form-label">Número de Chassis</label>
-                        <input
-                            type="number"
-                            class="form-control"
-                            name="chass_numero"
-                            id="chass_numero"
-                            value="{{ old('chass_numero', $chassis->chass_numero) }}"
-                            required
-                        >
+                        <label for="chass_digitos" class="form-label">Número de Chassis</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text font-weight-bold">{{ $chassis->chass_arrastre }}</span>
+                            </div>
+                            <input
+                                type="text"
+                                class="form-control"
+                                name="chass_digitos"
+                                id="chass_digitos"
+                                value="{{ old('chass_digitos', substr($chassis->chass_numero, 2)) }}"
+                                inputmode="numeric"
+                                maxlength="4"
+                                pattern="[0-9]{4}"
+                                title="Ingrese 4 dígitos (por ejemplo 1001)"
+                                autocomplete="off"
+                                required
+                            >
+                        </div>
                     </div>
 
                     <div class="col-md-6">
