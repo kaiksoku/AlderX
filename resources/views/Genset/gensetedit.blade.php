@@ -73,15 +73,25 @@
 
                 <div class="row mb-3">
                     <div class="col-md-6">
-                        <label for="gen_numero" class="form-label">Número de Genset</label>
-                        <input
-                            type="number"
-                            class="form-control"
-                            name="gen_numero"
-                            id="gen_numero"
-                            value="{{ old('gen_numero', $genset->gen_numero) }}"
-                            required
-                        >
+                        <label for="gen_digitos" class="form-label">Número de Genset</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text font-weight-bold">GS</span>
+                            </div>
+                            <input
+                                type="text"
+                                class="form-control"
+                                name="gen_digitos"
+                                id="gen_digitos"
+                                value="{{ old('gen_digitos', substr($genset->gen_numero, 2)) }}"
+                                inputmode="numeric"
+                                maxlength="4"
+                                pattern="[0-9]{4}"
+                                title="Ingrese 4 dígitos (por ejemplo 5362)"
+                                autocomplete="off"
+                                required
+                            >
+                        </div>
                     </div>
 
                     <div class="col-md-6">

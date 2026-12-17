@@ -176,7 +176,7 @@ class GensetSeeder extends Seeder
 
          foreach ($gensetData as $index => $data) {
             Genset::create([
-                'gen_numero'    => $data['numero'],
+                'gen_numero'    => 'GS' . $data['numero'],
                 'gen_pulgada'   => $data['medida'],
                 'gen_cuota'     => $data['tanque'],
                 'gen_estado'    => 'Disponible',

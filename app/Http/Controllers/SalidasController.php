@@ -124,7 +124,7 @@ class SalidasController extends Controller
     public function validarGenset(Request $request)
     {
         $request->validate([
-            'gen_numero' => 'required|numeric'
+            'gen_numero' => ['required', 'regex:' . Genset::FORMATO_FORMULARIO]
         ]);
 
         $genset = Genset::where('gen_numero', $request->gen_numero)->first();

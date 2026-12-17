@@ -63,7 +63,7 @@ public function store(ValidacionGenset $request)
 {
     try {
 
-        $data = $request->validated();
+        $data = collect($request->validated())->except('gen_digitos')->all();
 
         Genset::create($data);
 
@@ -110,7 +110,7 @@ public function store(ValidacionGenset $request)
     {
         try {
 
-            $data = $request->validated();
+            $data = collect($request->validated())->except('gen_digitos')->all();
 
             $genset->update($data);
 

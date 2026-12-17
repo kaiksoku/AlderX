@@ -429,8 +429,10 @@
                                 id="gen_numero"
                                 name="gen_numero_visible_1"
                                 class="form-control"
-                                inputmode="numeric"
-                                pattern="[0-9]*"
+                                maxlength="6"
+                                pattern="GS[0-9]{4}"
+                                title="Ingrese el genset con su prefijo y 4 dígitos: GS5362"
+                                placeholder="Ej: GS5362"
                                 autocomplete="off"
                                 value="{{ old('gen_numero_visible_1') }}"
                                 required />
@@ -467,8 +469,10 @@
                                 id="gen_numero_2"
                                 name="gen_numero_visible_2"
                                 class="form-control"
-                                inputmode="numeric"
-                                pattern="[0-9]*"
+                                maxlength="6"
+                                pattern="GS[0-9]{4}"
+                                title="Ingrese el genset con su prefijo y 4 dígitos: GS5362"
+                                placeholder="Ej: GS5362"
                                 autocomplete="off"
                                 value="{{ old('gen_numero_visible_2') }}" />
                             <input type="hidden" name="gen_numero_2" id="gen_id_2" value="{{ old('gen_numero_2') }}" />

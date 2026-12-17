@@ -145,21 +145,29 @@ class Movimiento extends Model
         'mov_gs_estructura_general',
     ];
 
-    // Movimientos de un equipo: genset, chassis, contenedor o cabezal (por placa)
+    // Movimientos de un equipo: genset, equipo de arrastre, cabezal (por código o placa) o contenedor.
+    // Genset (GS5362), equipo de arrastre (CH1001) y cabezal (CA0572) solo se encuentran escribiendo su prefijo.
     public function scopeDeEquipo($query, string $busqueda, ?string $desde = null, ?string $hasta = null)
     {
         $busqueda = strtoupper(trim($busqueda));
         $placaSinGuion = str_replace('-', '', $busqueda);
+        $esArrastre = (bool) preg_match(Chassis::FORMATO_FORMULARIO, $busqueda);
+        $esCabezal = (bool) preg_match(Cabezal::FORMATO_FORMULARIO, $busqueda);
+        $esGenset = (bool) preg_match(Genset::FORMATO_FORMULARIO, $busqueda);
 
         return $query
             ->with(['recinto', 'condicionista', 'digitador', 'chassis', 'genset1', 'genset2'])
             ->when($desde && $hasta, fn($q) => $q->whereBetween('mov_fecha', [$desde, $hasta]))
-            ->where(function ($q) use ($busqueda, $placaSinGuion) {
+            ->where(function ($q) use ($busqueda, $placaSinGuion, $esArrastre, $esCabezal, $esGenset) {
                 $q->where('mov_contenedor', $busqueda)
                     ->orWhereRaw("REPLACE(mov_placacabezal, '-', '') = ?", [$placaSinGuion])
-                    ->orWhereHas('chassis', fn($c) => $c->where('chass_numero', $busqueda))
-                    ->orWhereHas('genset1', fn($g) => $g->where('gen_numero', $busqueda))
-                    ->orWhereHas('genset2', fn($g) => $g->where('gen_numero', $busqueda));
+                    ->when($esArrastre, fn($q) => $q->orWhereHas('chassis', fn($c) => $c->where('chass_numero', $busqueda)))
+                    ->when($esCabezal, fn($q) => $q
+                        ->orWhere('mov_cabezal', $busqueda)
+                        ->orWhereHas('cabezal', fn($c) => $c->porCodigo($busqueda)))
+                    ->when($esGenset, fn($q) => $q
+                        ->orWhereHas('genset1', fn($g) => $g->where('gen_numero', $busqueda))
+                        ->orWhereHas('genset2', fn($g) => $g->where('gen_numero', $busqueda)));
             })
             ->orderByDesc('mov_fecha')
             ->orderByDesc('mov_hora')

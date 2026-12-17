@@ -133,7 +133,7 @@
                             <input type="date" name="desde" class="form-control" value="{{ $desde }}" required style="min-width: 150px;" />
                             <div class="input-group-prepend"><span class="input-group-text">Hasta</span></div>
                             <input type="date" name="hasta" class="form-control" value="{{ $hasta }}" required style="min-width: 150px;" />
-                            <input type="search" id="form1" name="buscar" class="form-control" value="{{ $buscar }}" maxlength="50" autocomplete="off" placeholder="Genset, chassis, contenedor o placa de cabezal" style="min-width: 340px;" />
+                            <input type="search" id="form1" name="buscar" class="form-control" value="{{ $buscar }}" maxlength="50" autocomplete="off" placeholder="Genset (GS5362), equipo de arrastre (CH1001), cabezal (CA0572), contenedor o placa" style="min-width: 340px;" />
                             <div class="input-group-append">
                                 <button type="submit" class="btn btn-primary">
                                     <i class="fas fa-search"></i>
@@ -234,7 +234,7 @@
                                 <tr>
                                     <td colspan="{{ count($columnas) + 1 }}" class="text-center text-muted">
                                         @if($buscar === '')
-                                            Ingrese un genset, chassis, contenedor o la placa de un cabezal para consultar su historial.
+                                            Ingrese un genset (GS5362), un equipo de arrastre (CH1001), un cabezal (CA0572), un contenedor o una placa para consultar su historial.
                                         @else
                                             No se encontraron movimientos para "{{ $buscar }}" entre {{ $desde }} y {{ $hasta }}.
                                         @endif

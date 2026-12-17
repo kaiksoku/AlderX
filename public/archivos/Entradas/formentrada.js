@@ -135,6 +135,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         if (g.valido && valor === g.ultimo) return;
 
+        // Genset: GS + 4 dígitos. Solo se consulta cuando el formato está completo.
+        if (!/^GS[0-9]{4}$/.test(valor)) {
+            reiniciarGenset(g);
+            if (valor.length >= 6) marcarGenset(g, '✖ Use el prefijo y 4 dígitos: GS5362', 'red');
+            return;
+        }
+
         g.ultimo = valor;
         const version = g.version;
 
@@ -183,7 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     gensets.forEach(function (g) {
         g.visible.addEventListener('input', function () {
-            this.value = this.value.replace(/\D/g, '');
+            this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
             reiniciarGenset(g);
         });
         g.visible.addEventListener('blur', () => validarGenset(g));

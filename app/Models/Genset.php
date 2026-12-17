@@ -18,6 +18,9 @@ class Genset extends Model
     // Valor que representa los registros sin dato (NULL) en los filtros
     public const VACIO = '__vacio__';
 
+    // Formato con que se escribe un genset en los formularios: GS + número de 4 dígitos
+    public const FORMATO_FORMULARIO = '/^GS[0-9]{4}$/';
+
     protected $table = 'genset';
 
     protected $primaryKey = 'gen_id';

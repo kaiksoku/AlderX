@@ -16,6 +16,16 @@ class ValidacionGenset extends FormRequest
     }
 
     /**
+     * El formulario envía solo los 4 dígitos; el código completo (GS1001) se arma con el prefijo GS.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'gen_numero' => 'GS' . $this->input('gen_digitos'),
+        ]);
+    }
+
+    /**
      * Reglas de validación
      */
     public function rules(): array
@@ -25,9 +35,12 @@ class ValidacionGenset extends FormRequest
 
         return [
 
-            'gen_numero' => [
+            'gen_digitos' => [
                 'required',
-                'digits:4',
+                'digits:4'
+            ],
+
+            'gen_numero' => [
                 Rule::unique('genset', 'gen_numero')->ignore($genset?->gen_id, 'gen_id')
             ],
 
@@ -57,8 +70,8 @@ class ValidacionGenset extends FormRequest
     public function messages(): array
     {
         return [
-            'gen_numero.required' => 'El número de genset es obligatorio.',
-            'gen_numero.digits' => 'El número de genset debe tener 4 dígitos.',
+            'gen_digitos.required' => 'El número de genset es obligatorio.',
+            'gen_digitos.digits' => 'El número de genset debe tener 4 dígitos.',
             'gen_numero.unique' => 'Este genset ya está registrado.',
 
             'gen_pulgada.required' => 'Las pulgadas son obligatorias.',

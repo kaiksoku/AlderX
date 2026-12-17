@@ -552,10 +552,12 @@
                             <small id="genset-feedback" style="font-size:10px;"></small>
                             <input
                                 type="text"
-                                id="gen_numero"                           
+                                id="gen_numero"
                                 class="form-control"
-                                inputmode="numeric"
-                                pattern="[0-9]*"
+                                maxlength="6"
+                                pattern="GS[0-9]{4}"
+                                title="Ingrese el genset con su prefijo y 4 dígitos: GS5362"
+                                placeholder="Ej: GS5362"
                                 autocomplete="off"
                                 required />
                             <input type="text" class="form-control" name="gen_numero_1" id="gen_id_1" hidden />
@@ -590,8 +592,10 @@
                                 type="text"
                                 id="gen_numero_2"
                                 class="form-control"
-                                inputmode="numeric"
-                                pattern="[0-9]*"
+                                maxlength="6"
+                                pattern="GS[0-9]{4}"
+                                title="Ingrese el genset con su prefijo y 4 dígitos: GS5362"
+                                placeholder="Ej: GS5362"
                                 autocomplete="off" />
                             <input type="text" class="form-control" name="gen_numero_2" id="gen_id_2" hidden />
                             <div class="row">

@@ -83,8 +83,8 @@ class SalidaFormRequestTest extends TestCase
             ['cab_numero' => '0500', 'cab_placas' => 'C-500TAL', 'cab_estado' => 'Taller'],
         ]);
         DB::table('genset')->insert([
-            ['gen_id' => 1, 'gen_numero' => '1001', 'gen_estado' => 'disponible'],
-            ['gen_id' => 2, 'gen_numero' => '1002', 'gen_estado' => 'disponible'],
+            ['gen_id' => 1, 'gen_numero' => 'GS1001', 'gen_estado' => 'disponible'],
+            ['gen_id' => 2, 'gen_numero' => 'GS1002', 'gen_estado' => 'disponible'],
         ]);
         $user = new User();
         $user->id = 1;
@@ -439,7 +439,7 @@ class SalidaFormRequestTest extends TestCase
         $id = $segundo ? 2 : 1;
         DB::table('movimientos')->insert([$columna => $id, 'mov_tipomovimiento' => $tipo, 'mov_recinto' => $recinto]);
 
-        $this->get('/ajax/validar-genset?gen_numero=' . ($segundo ? '1002' : '1001'))
+        $this->get('/ajax/validar-genset?gen_numero=' . ($segundo ? 'GS1002' : 'GS1001'))
             ->assertOk()->assertJson(['status' => $status]);
 
         $this->from('/salidas')->post('/salidas', $this->datosConMotorValidos($segundo))
@@ -466,9 +466,9 @@ class SalidaFormRequestTest extends TestCase
             'mov_tipomovimiento' => 'ingreso',
             'mov_recinto' => 1,
         ]);
-        $this->get('/ajax/validar-genset?gen_numero=1001')
+        $this->get('/ajax/validar-genset?gen_numero=GS1001')
             ->assertOk()->assertJson(['status' => 'valido', 'sin_movimientos' => true]);
-        $this->get('/ajax/validar-genset?gen_numero=1002')
+        $this->get('/ajax/validar-genset?gen_numero=GS1002')
             ->assertOk()->assertJson(['status' => 'valido', 'sin_movimientos' => false]);
 
         $this->post('/salidas', $this->datosConMotorValidos(true))
@@ -501,12 +501,12 @@ class SalidaFormRequestTest extends TestCase
             ['mov_genset_1' => 1, 'mov_tipomovimiento' => 'ingreso', 'mov_recinto' => 1],
             ['mov_genset_2' => 1, 'mov_tipomovimiento' => 'salida', 'mov_recinto' => 1],
         ]);
-        $this->get('/ajax/validar-genset?gen_numero=1001')->assertJson(['status' => 'no_es_ingreso']);
+        $this->get('/ajax/validar-genset?gen_numero=GS1001')->assertJson(['status' => 'no_es_ingreso']);
         $this->from('/salidas')->post('/salidas', $this->datosConMotorValidos())
             ->assertSessionHasErrors(['gen_numero_1']);
 
         DB::table('movimientos')->insert(['mov_genset_1' => 1, 'mov_tipomovimiento' => 'ingreso', 'mov_recinto' => 1]);
-        $this->get('/ajax/validar-genset?gen_numero=1001')->assertJson(['status' => 'valido', 'sin_movimientos' => false]);
+        $this->get('/ajax/validar-genset?gen_numero=GS1001')->assertJson(['status' => 'valido', 'sin_movimientos' => false]);
         $this->flushSession();
         $this->post('/salidas', $this->datosConMotorValidos())->assertSessionHasNoErrors();
         $this->assertDatabaseHas('movimientos', ['mov_chassis' => 1, 'mov_genset_1' => 1, 'mov_tipomovimiento' => 'salida']);
@@ -514,7 +514,7 @@ class SalidaFormRequestTest extends TestCase
 
     public function test_valida_genset_devuelve_datos_del_ultimo_ingreso_segun_su_posicion(): void
     {
-        $this->get('/ajax/validar-genset?gen_numero=1001')
+        $this->get('/ajax/validar-genset?gen_numero=GS1001')
             ->assertJson(['status' => 'valido', 'sin_movimientos' => true])
             ->assertJsonMissing(['ultimo_ingreso']);
 
@@ -527,17 +527,17 @@ class SalidaFormRequestTest extends TestCase
             'mov_gal_diferencia_2' => '10',
         ]);
 
-        $this->get('/ajax/validar-genset?gen_numero=1001')->assertJson(['status' => 'valido', 'ultimo_ingreso' => [
+        $this->get('/ajax/validar-genset?gen_numero=GS1001')->assertJson(['status' => 'valido', 'ultimo_ingreso' => [
             'pv' => 'PV-B', 'fecha_pv' => '2026-11-02', 'horometro' => 250.5, 'gal_ingreso' => 30.0, 'boleta' => 'B-1',
         ]]);
-        $this->get('/ajax/validar-genset?gen_numero=1002')->assertJson(['ultimo_ingreso' => [
+        $this->get('/ajax/validar-genset?gen_numero=GS1002')->assertJson(['ultimo_ingreso' => [
             'pv' => 'PV-A', 'fecha_pv' => '2026-11-01', 'horometro' => 100.5, 'gal_ingreso' => 10.0,
         ]]);
     }
 
     public function test_ingreso_valida_genset_con_los_datos_de_su_ultima_salida(): void
     {
-        $this->get('/ajax/entradas/validar-genset?gen_numero=1001')
+        $this->get('/ajax/entradas/validar-genset?gen_numero=GS1001')
             ->assertJson(['status' => 'valido', 'ultima_salida' => null]);
 
         DB::table('movimientos')->insert(['mov_genset_1' => 1, 'mov_tipomovimiento' => 'salida', 'mov_recinto' => 1, 'mov_boleta' => '2026-0000001',
@@ -551,7 +551,7 @@ class SalidaFormRequestTest extends TestCase
             'mov_pvgenset_2' => 'PV-B', 'mov_gensetfecha_2' => '2026-11-02',
             'mov_marchamotanque_2' => 'T-2', 'mov_marchamopuerta_2' => 'P-2', 'mov_marchamopanel1_2' => 'A-2', 'mov_marchamopanel2_2' => 'B-2']);
 
-        $this->get('/ajax/entradas/validar-genset?gen_numero=1001')->assertJson(['status' => 'valido', 'ultima_salida' => [
+        $this->get('/ajax/entradas/validar-genset?gen_numero=GS1001')->assertJson(['status' => 'valido', 'ultima_salida' => [
             'boleta' => '2026-0000002', 'pv' => 'PV-B', 'fecha_pv' => '2026-11-02',
             'horometro' => '250.5', 'galones' => '30', 'abastecimiento' => '5',
             'tanque' => 'T-2', 'puerta' => 'P-2', 'panel_1' => 'A-2', 'panel_2' => 'B-2',
@@ -561,7 +561,7 @@ class SalidaFormRequestTest extends TestCase
     public function test_rechaza_genset_en_taller(): void
     {
         DB::table('genset')->where('gen_id', 1)->update(['gen_estado' => 'Taller']);
-        $this->get('/ajax/validar-genset?gen_numero=1001')->assertJson(['status' => 'taller']);
+        $this->get('/ajax/validar-genset?gen_numero=GS1001')->assertJson(['status' => 'taller']);
         $this->from('/salidas')->post('/salidas', $this->datosConMotorValidos())
             ->assertSessionHasErrors(['gen_numero_1' => 'El genset está en taller']);
         $this->assertSame(0, DB::table('movimientos')->count());
@@ -624,6 +624,16 @@ class SalidaFormRequestTest extends TestCase
     {
         DB::table('chassis')->where('chass_id', 1)->update(['chass_ejes' => 3]);
         $this->get('/ajax/validar-chassis?chass_numero=CH1240')->assertJson(['status' => 'valido', 'ejes' => 3]);
+    }
+
+    public function test_valida_genset_exige_prefijo_y_cuatro_digitos(): void
+    {
+        foreach (['1001', 'XX1001', 'GS100', 'GS10010'] as $codigo) {
+            $this->getJson('/ajax/validar-genset?gen_numero=' . $codigo)->assertStatus(422);
+            $this->getJson('/ajax/entradas/validar-genset?gen_numero=' . $codigo)->assertStatus(422);
+        }
+
+        $this->get('/ajax/validar-genset?gen_numero=GS9999')->assertJson(['status' => 'no_existe']);
     }
 
     public function test_valida_chassis_exige_prefijo_y_cuatro_digitos(): void

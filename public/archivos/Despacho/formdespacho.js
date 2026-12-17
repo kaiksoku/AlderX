@@ -626,7 +626,20 @@ function validarGensetItem(config) {
         return;
     }
 
-    fetch(`/ajax/validar-genset?gen_numero=${valor}`)
+    // Genset: GS + 4 dígitos. Solo se consulta cuando el formato está completo.
+    if (!/^GS[0-9]{4}$/.test(valor)) {
+        config.valido = false;
+        limpiarDatosIngresoGenset(config);
+        if (config.inputId) config.inputId.value = '';
+        if (config.feedback) {
+            config.feedback.textContent = valor.length >= 6 ? '✖ Use el prefijo y 4 dígitos: GS5362' : '';
+            config.feedback.style.color = 'red';
+        }
+        evaluarGensets();
+        return;
+    }
+
+    fetch(`/ajax/validar-genset?gen_numero=${encodeURIComponent(valor)}`)
         .then(res => {
             if (!res.ok) throw new Error('Error al validar el genset');
             return res.json();
@@ -705,7 +718,7 @@ gensetConfig.forEach(config => {
         // 🔥 CLAVE: guardar quién fue el último
         ultimoEditado = config;
 
-        this.value = this.value.replace(/\D/g, '');
+        this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
         if (config.feedback) config.feedback.textContent = '';
 
