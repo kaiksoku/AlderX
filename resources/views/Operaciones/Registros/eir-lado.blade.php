@@ -47,8 +47,8 @@
     [['Fecha', $fecha($d('mov_fecha'))], ['Hora', $hora($d('mov_hora'))], ['Recinto', $m ? optional($m->recinto)->reci_nombre : '']],
     [['Condicionista', $m ? optional($m->condicionista)->name : ''], ['Digitador', $m ? optional($m->digitador)->name : '']],
     [['Cabezal', $d('mov_cabezal')], ['Placa cabezal', $d('mov_placacabezal')], ['Kilometraje', $d('mov_kilometraje')]],
-    [['Piloto', $d('mov_conductor')]],
-    [['Contenido', $d('mov_contenido')], ['Destino', $d('mov_cliente')]],
+    [['Destino', $d('mov_cliente')]],
+    [['Contenido', $d('mov_contenido')], ['Piloto', $d('mov_conductor')]],
 ]) !!}
 
 {!! $seccion('CONTENEDOR', [
