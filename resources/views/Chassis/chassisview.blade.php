@@ -129,7 +129,7 @@
             {{-- HEADER --}}
             <div class="card-header">
     <div class="d-flex align-items-center justify-content-between w-100 chassis-barra">
-        <h3 class="card-title mb-0">Inventario de Equipos de Arrastre</h3>
+        <h3 class="card-title mb-0">Inventario Chassis</h3>
 
         <div class="d-flex align-items-center chassis-acciones">
             <small class="text-muted mr-3">{{ $chassis->total() }} equipos</small>
@@ -265,7 +265,7 @@
             <td>{{ $item->nombreArrastre() }}</td>
             <td>{{ $item->chass_placa ?? '—' }}</td>
             <td>{{ $item->chass_ejes }}</td>
-            <td>{{ $item->chass_medida }}</td>
+            <td>{{ $item->chass_medida ?? '—' }}</td>
             <td>{{ $item->chass_tipo ?: '—' }}</td>
             <td>{{ $item->chass_categoria ?: '—' }}</td>
             <td>{{ $item->chass_estado }}</td>
@@ -275,7 +275,8 @@
 
                 {{-- EDITAR --}}
                 @can('Editar Chassis')
-                    <a href="{{ route('chassis.editar', $item->chass_id) }}"
+                    {{-- Los dollys se editan en su propio formulario (no usan placa, medida, tipo ni categoría) --}}
+                    <a href="{{ $item->chass_arrastre === 'DL' ? route('dollys.editar', $item->chass_id) : route('chassis.editar', $item->chass_id) }}"
                        data-toggle="tooltip"
                        title="Editar registro"
                        style="margin: 0 8px;">

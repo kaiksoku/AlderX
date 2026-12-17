@@ -174,7 +174,7 @@ class EntradasController extends Controller
             'mov_chassis' => $texto($salida->mov_chassis),
             'chass_numero' => $texto($salida->chassis->chass_numero ?? null),
             'mov_chass_placa' => $texto($salida->mov_placachassis),
-            'mov_chass_tipo' => $salida->chassis ? $salida->chassis->chass_ejes . 'x' . $salida->chassis->chass_medida : '',
+            'mov_chass_tipo' => $salida->chassis ? ($salida->chassis->chass_medida ? $salida->chassis->chass_ejes . 'x' . $salida->chassis->chass_medida : (string) $salida->chassis->chass_ejes) : '',
             'mov_pv_chassis' => $texto($salida->mov_pvchassis),
             'mov_fecha_pv_chassis' => $fecha($salida->mov_chassisfecha),
             'mov_hubodometro' => $texto($salida->mov_hubodometro),

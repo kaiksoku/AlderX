@@ -72,5 +72,10 @@ class RoleSeeder extends Seeder
         Permission::create(['name' => 'Editar Cabezales'])->assignRole([$roleadmin]);
         Permission::create(['name' => 'Eliminar Cabezales'])->assignRole([$roleadmin]);
 
+        Permission::create(['name' => 'Ver Dollys'])->assignRole([$roleadmin]);
+        Permission::create(['name' => 'Crear Dollys'])->assignRole([$roleadmin]);
+        Permission::create(['name' => 'Editar Dollys'])->assignRole([$roleadmin]);
+        Permission::create(['name' => 'Eliminar Dollys'])->assignRole([$roleadmin]);
+
     }
 }

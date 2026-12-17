@@ -127,6 +127,7 @@
             'Chassis',
             'Genset',
             'Cabezales',
+            'Dollys',
             'Dashboard',
             'Departamentos',
         ];

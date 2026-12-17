@@ -73,6 +73,12 @@ class Chassis extends Model
         return self::ARRASTRES[$this->chass_arrastre] ?? (string) $this->chass_arrastre;
     }
 
+    // Solo los equipos de arrastre tipo dolly (prefijo DL)
+    public function scopeDollys(Builder $query): Builder
+    {
+        return $query->where('chass_arrastre', 'DL');
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Filtros

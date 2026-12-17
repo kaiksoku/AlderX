@@ -15,6 +15,7 @@ use App\Http\Controllers\EirController;
 use App\Http\Controllers\EmpleadosController;
 use App\Http\Controllers\HistorialController;
 use App\Http\Controllers\ChassisController;
+use App\Http\Controllers\DollysController;
 use App\Http\Controllers\SalidasController;
 use App\Http\Controllers\EntradasController;
 use App\Http\Controllers\GensetController;
@@ -59,6 +60,15 @@ Route::post('chassis/guardar', [ChassisController::class, 'store'])->middleware(
 Route::get('chassis/edit/{id}', [ChassisController::class, 'edit'])->middleware(['auth', 'can:Editar Chassis'])->name('chassis.editar');
 Route::put('chassis/update/{chassis}', [ChassisController::class, 'update'])->middleware(['auth', 'can:Editar Chassis'])->name('chassis.actualizar');
 Route::delete('chassis/destroy/{id}', [ChassisController::class, 'destroy'])->middleware(['auth', 'can:Eliminar Chassis'])->name('chassis.destroy');
+
+// Módulo Dollys (se guardan en la tabla chassis con prefijo DL)
+Route::get('dollys', [DollysController::class, 'show'])->middleware(['auth', 'can:Ver Dollys'])->name('dollys');
+Route::get('dollys/exportar', [DollysController::class, 'exportar'])->middleware(['auth', 'can:Ver Dollys'])->name('dollys.exportar');
+Route::get('dollys/create', [DollysController::class, 'create'])->middleware(['auth', 'can:Crear Dollys'])->name('dollys.create');
+Route::post('dollys/guardar', [DollysController::class, 'store'])->middleware(['auth', 'can:Crear Dollys'])->name('dollys.guardar');
+Route::get('dollys/edit/{id}', [DollysController::class, 'edit'])->middleware(['auth', 'can:Editar Dollys'])->name('dollys.editar');
+Route::put('dollys/update/{id}', [DollysController::class, 'update'])->middleware(['auth', 'can:Editar Dollys'])->name('dollys.actualizar');
+Route::delete('dollys/destroy/{id}', [DollysController::class, 'destroy'])->middleware(['auth', 'can:Eliminar Dollys'])->name('dollys.destroy');
 
 // Módulo Genset
 Route::get('genset', [GensetController::class, 'show'])->middleware(['auth', 'can:Ver Genset'])->name('genset');

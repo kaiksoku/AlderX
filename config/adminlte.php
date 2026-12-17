@@ -389,7 +389,7 @@ return [
         [
             'text' => 'Equipos',
             'icon' => 'fas fa-fw fa-share',
-            'can' => ['Ver Chassis', 'Ver Genset'],
+            'can' => ['Ver Chassis', 'Ver Dollys', 'Ver Genset'],
             'submenu' => [
                 [
                     'text' => 'Chassis',
@@ -397,7 +397,13 @@ return [
                     'icon' => 'fas fa-truck-loading',
                     'can' => 'Ver Chassis',
                 ],
-                
+                [
+                    'text' => 'Dollys',
+                    'url' => 'dollys',
+                    'icon' => 'fas fa-dolly',
+                    'can' => 'Ver Dollys',
+                ],
+
                 [
                     'text' => 'Genset',
                     'url' => 'genset',
