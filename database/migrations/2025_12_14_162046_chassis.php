@@ -17,11 +17,11 @@ return new class extends Migration
 
             // Datos básicos
             $table->string('chass_numero', 4)->unique();
-            $table->string('chass_placa', 15)->unique();
+            $table->string('chass_placa', 15)->nullable()->unique();   // los dollys no usan placa
 
             // Características
             $table->unsignedTinyInteger('chass_ejes');     // 2 o 3
-            $table->unsignedTinyInteger('chass_medida');   // 20 o 40
+            $table->unsignedTinyInteger('chass_medida')->nullable();   // 20 o 40 (los dollys no usan medida)
 
             // Clasificación
             $table->enum('chass_tipo', ['Ganzo', 'Plano', 'Buchaca'])->nullable();

@@ -43,7 +43,7 @@ return new class extends Migration
 
         // Chassis
         $table->string('mov_chassis', 50);
-        $table->string('mov_placachassis', 50);
+        $table->string('mov_placachassis', 50)->nullable();   // los dollys no tienen placa
         $table->string('mov_pvchassis', 50);
         $table->date('mov_chassisfecha');
         $table->bigInteger('mov_hubodometro');
