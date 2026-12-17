@@ -151,6 +151,8 @@ class EntradasController extends Controller
         $texto = fn($valor) => $valor === null ? '' : (string) $valor;
         $fecha = fn($valor) => $valor ? substr((string) $valor, 0, 10) : '';
 
+        // mov_cliente guarda "Cliente, Destino"; el cliente no lleva comas, así que se separa en la primera
+        [$cliente, $destino] = array_pad(explode(', ', (string) $salida->mov_cliente, 2), 2, null);
         $campos = [
             'mov_cabezal' => $texto($salida->mov_cabezal),
             'mov_placa_cabezal' => $texto($salida->mov_placacabezal),
@@ -165,7 +167,8 @@ class EntradasController extends Controller
             'mov_sello_contenedor' => $texto($salida->mov_sellocontenedor),
 
             'mov_contenido' => $texto($salida->mov_contenido),
-            'mov_cliente' => $texto($salida->mov_cliente),
+            'mov_cliente' => $texto($cliente),
+            'mov_destino' => $texto($destino),
             'mov_conductor' => $texto($salida->mov_conductor),
 
             'mov_chassis' => $texto($salida->mov_chassis),

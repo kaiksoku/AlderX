@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Movimiento;
 use App\Models\Recintos;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Picqer\Barcode\BarcodeGeneratorPNG;
 use RuntimeException;
@@ -18,8 +19,10 @@ class EirController extends Controller
 
     /**
      * Hoja EIR de una boleta: salida a la izquierda e ingreso a la derecha.
+     * Con ?tipo=salida (el PDF de un movimiento de salida) solo se llena el lado de la salida,
+     * aunque la boleta ya tenga su ingreso.
      */
-    public function pdf(string $boleta)
+    public function pdf(Request $request, string $boleta)
     {
         $movimientos = Movimiento::with(['recinto', 'condicionista', 'digitador', 'chassis', 'genset1', 'genset2'])
             ->where('mov_boleta', $boleta)
@@ -28,7 +31,9 @@ class EirController extends Controller
         abort_if($movimientos->isEmpty(), 404);
 
         $salida = $movimientos->firstWhere('mov_tipomovimiento', 'salida');
-        $ingreso = $movimientos->firstWhere('mov_tipomovimiento', 'ingreso');
+        $ingreso = $request->query('tipo') === 'salida'
+            ? null
+            : $movimientos->firstWhere('mov_tipomovimiento', 'ingreso');
 
         $firmaSalida = $this->firmaDataUri($salida);
         $firmaIngreso = $this->firmaDataUri($ingreso);

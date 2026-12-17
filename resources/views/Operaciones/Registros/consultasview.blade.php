@@ -222,7 +222,7 @@
                             @forelse($movimientos as $movimiento)
                                 <tr>
                                     <td class="text-center">
-                                        <a href="{{ route('eir.pdf', ['boleta' => $movimiento->mov_boleta]) }}" target="_blank" class="text-danger" title="Hoja EIR de la boleta {{ $movimiento->mov_boleta }}">
+                                        <a href="{{ route('eir.pdf', ['boleta' => $movimiento->mov_boleta, 'tipo' => $movimiento->mov_tipomovimiento]) }}" target="_blank" class="text-danger" title="Hoja EIR de la boleta {{ $movimiento->mov_boleta }}">
                                             <i class="fas fa-file-pdf fa-lg"></i>
                                         </a>
                                     </td>

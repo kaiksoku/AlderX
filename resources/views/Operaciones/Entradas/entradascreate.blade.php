@@ -222,8 +222,8 @@
                     <div class="form-section">
                         <h6>Comercial</h6>
                         <label>Contenido</label><input class="form-control" name="mov_contenido" value="{{ old('mov_contenido') }}" required />
-                        <label>Cliente</label><input class="form-control" name="mov_cliente" value="{{ old('mov_cliente') }}" required />
-                        <label>Destino / Procedencia</label><input class="form-control" name="mov_destino" value="{{ old('mov_destino') }}" required />
+                        <label>Cliente</label><input class="form-control" name="mov_cliente" value="{{ old('mov_cliente') }}" maxlength="100" pattern="[^,]*" title="El cliente no puede contener comas" required />
+                        <label>Destino / Procedencia</label><input class="form-control" name="mov_destino" value="{{ old('mov_destino') }}" maxlength="150" required />
                         <label>Conductor</label><input class="form-control" name="mov_conductor" value="{{ old('mov_conductor') }}" required />
                     </div>
                 </div>

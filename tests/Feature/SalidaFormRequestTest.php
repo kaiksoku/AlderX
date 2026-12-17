@@ -613,6 +613,23 @@ class SalidaFormRequestTest extends TestCase
         $this->assertSame('1', (string) DB::table('movimientos')->where('mov_chassis', 1)->value('mov_condicionista'));
     }
 
+    public function test_cliente_y_destino_se_guardan_juntos_en_mov_cliente(): void
+    {
+        $this->post('/salidas', array_merge($this->datosSalida(1), [
+            'mov_cliente' => 'Dole',
+            'mov_destino' => 'Predio Puerto Barrios',
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertSame('Dole, Predio Puerto Barrios', DB::table('movimientos')->where('mov_chassis', 1)->value('mov_cliente'));
+    }
+
+    public function test_cliente_no_admite_comas(): void
+    {
+        $this->from('/salidas')
+            ->post('/salidas', array_merge($this->datosSalida(1), ['mov_cliente' => 'Dole, S.A.', 'mov_destino' => 'Puerto Barrios']))
+            ->assertSessionHasErrors(['mov_cliente']);
+    }
+
     public function test_quien_no_es_condicionista_elige_el_condicionista_de_la_salida(): void
     {
         $this->post('/salidas', array_merge($this->datosSalida(1), ['mov_condicionista' => '2']))->assertSessionHasNoErrors();

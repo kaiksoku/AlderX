@@ -112,8 +112,10 @@ class StoreMovimientoSalidaRequest extends FormRequest
 
             // Comercial
             'mov_contenido' => 'required|string|max:255',
-            'mov_cliente' => 'nullable|string|max:255',
-            'mov_destino' => 'nullable|string|max:255',
+            // Se guardan juntos en mov_cliente ("Cliente, Destino"): 100 + 2 + 150 caben en 255.
+            // El cliente no lleva comas para poder separarlo del destino al precargar el ingreso.
+            'mov_cliente' => ['nullable', 'string', 'max:100', 'not_regex:/,/'],
+            'mov_destino' => 'nullable|string|max:150',
             'mov_conductor' => 'required|string|max:255',
             'firma_piloto' => ['bail', 'required', new FirmaPiloto()],
 

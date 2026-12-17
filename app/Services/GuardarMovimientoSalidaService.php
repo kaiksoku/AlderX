@@ -199,6 +199,19 @@ class GuardarMovimientoSalidaService
     }
 
     /**
+     * Cliente y destino se guardan juntos en mov_cliente: "Dole, Predio Puerto Barrios"
+     */
+    private function clienteConDestino(array $datos): ?string
+    {
+        $partes = array_filter(
+            [trim((string) ($datos['mov_cliente'] ?? '')), trim((string) ($datos['mov_destino'] ?? ''))],
+            fn($parte) => $parte !== ''
+        );
+
+        return $partes ? implode(', ', $partes) : null;
+    }
+
+    /**
      * Prepara los datos del formulario para insertar en la base de datos
      * 
      * @param array $datos Datos del formulario
@@ -234,7 +247,7 @@ class GuardarMovimientoSalidaService
 
             // Comercial
             'mov_contenido' => $datos['mov_contenido'] ?? null,
-            'mov_cliente' => $datos['mov_cliente'] ?? null,
+            'mov_cliente' => $this->clienteConDestino($datos),
             'mov_conductor' => $datos['mov_conductor'] ?? null,
 
             // Chassis
