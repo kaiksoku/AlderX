@@ -389,12 +389,12 @@ return [
         [
             'text' => 'Equipos',
             'icon' => 'fas fa-fw fa-share',
-            'can' => ['Ver Chassis', 'Ver Dollys', 'Ver Genset'],
+            'can' => ['Ver Chassis', 'Ver Dollys', 'Ver Genset', 'Ver Contenedores'],
             'submenu' => [
                 [
                     'text' => 'Chassis',
                     'url' => 'chassis',
-                    'icon' => 'fas fa-truck-loading',
+                    'icon' => 'fas fa-trailer',
                     'can' => 'Ver Chassis',
                 ],
                 [
@@ -407,12 +407,14 @@ return [
                 [
                     'text' => 'Genset',
                     'url' => 'genset',
-                    'icon' => 'fas fa-train',
+                    'icon' => 'fas fa-charging-station',
                     'can' => 'Ver Genset',
                 ],
                 [
                     'text' => 'Contenedores',
-                    'url' => '#',
+                    'url' => 'contenedores',
+                    'icon' => 'fas fa-boxes',
+                    'can' => 'Ver Contenedores',
                 ],
             ],
         ],

@@ -15,6 +15,7 @@ use App\Http\Controllers\EirController;
 use App\Http\Controllers\EmpleadosController;
 use App\Http\Controllers\HistorialController;
 use App\Http\Controllers\ChassisController;
+use App\Http\Controllers\ContenedoresController;
 use App\Http\Controllers\DollysController;
 use App\Http\Controllers\SalidasController;
 use App\Http\Controllers\EntradasController;
@@ -60,6 +61,9 @@ Route::post('chassis/guardar', [ChassisController::class, 'store'])->middleware(
 Route::get('chassis/edit/{id}', [ChassisController::class, 'edit'])->middleware(['auth', 'can:Editar Chassis'])->name('chassis.editar');
 Route::put('chassis/update/{chassis}', [ChassisController::class, 'update'])->middleware(['auth', 'can:Editar Chassis'])->name('chassis.actualizar');
 Route::delete('chassis/destroy/{id}', [ChassisController::class, 'destroy'])->middleware(['auth', 'can:Eliminar Chassis'])->name('chassis.destroy');
+
+// Módulo Contenedores (solo vista por ahora)
+Route::get('contenedores', [ContenedoresController::class, 'show'])->middleware(['auth', 'can:Ver Contenedores'])->name('contenedores');
 
 // Módulo Dollys (se guardan en la tabla chassis con prefijo DL)
 Route::get('dollys', [DollysController::class, 'show'])->middleware(['auth', 'can:Ver Dollys'])->name('dollys');
